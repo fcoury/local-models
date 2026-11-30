@@ -567,7 +567,7 @@ run_dsh() {
   local prepare=false profile=web
   if [[ "${1:-}" == --prepare ]]; then prepare=true; shift; fi
   if [[ "${1:-}" == web || "${1:-}" == headless ]]; then profile="$1"; shift; fi
-  local dsh_root="${MODELCTL_DSH_ROOT:-$HOME/code/deepseek-harness.codex-modelctl-dsh-rc3}"
+  local dsh_root="${MODELCTL_DSH_ROOT:-$HOME/code/deepseek-harness.codex-modelctl-dsh-022rc5}"
   local dsh_home helper metadata
   if [[ -f "$dsh_root/packages/bundle/web-app/presets/ptc.patch.yml" ]]; then
     dsh_home="${MODELCTL_DSH_HOME:-$STATE_HOME/dsh-v021/$id}"
@@ -680,8 +680,8 @@ ready() {
         python3 "$MODELCTL_ROOT/bin/modelctl-verified.py" deepseek "$(model_path "$id")" "$STATE_HOME/verification/deepseek41-stq-175.json"
       ;;
     deepseek-v4.1-flash-sushi-stq-175-v2)
-      [[ -x "$MODEL_HOME/runtime/sushi-v1.7.3/sushi-macos-arm64/sushi" &&
-        "$(/usr/bin/openssl dgst -sha256 "$MODEL_HOME/runtime/sushi-v1.7.3/sushi-macos-arm64/sushi" | awk '{print $NF}')" == b89bb5f1d0e7a4c7b1abbbf1db5be09e5b124824377d399261e4f99b3e19fa6d ]] &&
+      [[ -x "$MODEL_HOME/runtime/sushi-v1.8.1/sushi-macos-arm64/sushi" &&
+        "$(/usr/bin/openssl dgst -sha256 "$MODEL_HOME/runtime/sushi-v1.8.1/sushi-macos-arm64/sushi" | awk '{print $NF}')" == 13feaab689501082fd166f6a77e80683362b83ac5b37b527dee0d88875d3bf57 ]] &&
         python3 "$MODELCTL_ROOT/bin/modelctl-verified.py" deepseek-v2 "$(model_path "$id")" "$STATE_HOME/verification/deepseek41-stq-175-v2.json"
       ;;
     qwen3.8-27b-abliterated-oq8e-mtp)
@@ -985,7 +985,7 @@ run_model() {
         --ssd-budget-gb 90 --no-vision --no-update-check "$@"
       ;;
     deepseek-v4.1-flash-sushi-stq-175-v2)
-      exec "$MODEL_HOME/runtime/sushi-v1.7.3/sushi-macos-arm64/sushi" serve \
+      exec "$MODEL_HOME/runtime/sushi-v1.8.1/sushi-macos-arm64/sushi" serve \
         --model "$(model_path "$id")" --host 127.0.0.1 --port "$(port "$id")" \
         --ctx-size "$(context_size "$id")" --max-tokens "$(output_size "$id")" \
         --ssd-budget-gb 90 --no-update-check \

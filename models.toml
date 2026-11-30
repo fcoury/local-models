@@ -395,7 +395,7 @@ id = "deepseek-v4.1-flash-sushi-stq-175-v2"
 alias = "deepseek"
 name = "DeepSeek V4.1 Flash 1017 Sushi STQ 1.75bpw revision 2.0"
 format = "Sushi STQ safetensors"
-runner = "Sushi 1.7.3"
+runner = "Sushi 1.8.1"
 path = "sushi/deepseek-v41-1017-stq-175-v2-89630812"
 port = 18352
 context = 65536
@@ -405,15 +405,15 @@ api_model = "deepseek-v41-1017-stq-175-v2-89630812"
 bytes = 332116976095
 source = "beamster/DeepSeek-V4.1-Flash-1017-Sushi-STQ-1.75bpw"
 source_revision = "89630812557263bb7a7582fb1f30455573511155"
-runtime_path = "~/models/runtime/sushi-v1.7.3/sushi-macos-arm64"
-runtime_commit = "fc2fd843c2931f7cac150cdc86bb3873de273458"
-runtime_sha256 = "b89bb5f1d0e7a4c7b1abbbf1db5be09e5b124824377d399261e4f99b3e19fa6d"
-runtime_archive_sha256 = "21cb50782f5dfcbc15e36019e320edf961cda63592bbbfb3a3a654f50fa5741a"
+runtime_path = "~/models/runtime/sushi-v1.8.1/sushi-macos-arm64"
+runtime_commit = "b7b7975cc017acba1b4c0877d65543c4c5a4a381"
+runtime_sha256 = "13feaab689501082fd166f6a77e80683362b83ac5b37b527dee0d88875d3bf57"
+runtime_archive_sha256 = "01a2110d6f6bf664bc1598a37fd35337b0486cc44bd29c674ad89eb481f139f6"
 quantization = "STQ PAIR1 routed experts at 1.75bpw; SPEC1 4-bit trunk, 6-bit head; pack revision 2.0"
-notes = "Separate from retained revision 1.0. 90 GiB target, DSpark, vision on since 2026-11-23 (0.77 GiB encoder). Runtime 1.7.3 since 2026-11-23; scored on 1.5.0, which stays installed. Full Aider Rust: 14/30 first try, 23/30 within two in 24m47s; all 46 attempts independently verified. Live DSH qualification pending."
+notes = "Separate from retained revision 1.0. 90 GiB target, DSpark, vision on since 2026-11-23 (0.77 GiB encoder). Runtime 1.8.1 since 2026-11-28, 1.7.3 before; one request at a time (Sushi serves DeepSeek one row when experts stream from SSD); scored on 1.5.0, which stays installed. Full Aider Rust: 14/30 first try, 23/30 within two in 24m47s; all 46 attempts independently verified. Live DSH qualification pending."
 
 # Launched by modelctl-legacy; this table only enables modelctl use.
-# Sushi 1.7.3 accepts images, and thinking off, low, medium, high, xhigh and max.
+# Sushi 1.8.1 accepts images, and thinking off, low, medium, high, xhigh and max.
 [models.harness]
 supported = ["omp", "pi"]
 thinking = ["low", "medium", "high", "xhigh", "max"]
