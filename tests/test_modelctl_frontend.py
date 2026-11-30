@@ -52,7 +52,7 @@ with tempfile.TemporaryDirectory() as temp:
         context=65536, output=16384)
     typo = run('start', 'flsh')
     assert typo.returncode == 2 and 'Unknown model: flsh. Did you mean flash' in typo.stderr
-    for args in (['bogus'], ['start'], ['use'], ['use', 'vim', 'flash-ud'], ['list', 'extra'],
+    for args in (['bogus'], ['start'], ['use'], ['use', 'vim', 'flash-ud'], ['list', 'a', 'extra'],
                  ['use', 'pi', 'hy4-flash-q4-k-m'], ['dsh', 'flash-ud'], ['stop', 'minimax-music3']):
         result = run(*args)
         assert result.returncode == 2 and 'Traceback' not in result.stderr, (args, result)
@@ -62,6 +62,17 @@ with tempfile.TemporaryDirectory() as temp:
     assert row[0] == MODEL and row[1] in ('running', 'stopped', 'external', 'unverified'), row
     rows = json.loads(run('list', '--json').stdout)
     assert len(rows) == 32 and len({r['name'] for r in rows}) == 32
+    for args in (['list', '--help'], ['list', '-h'], ['start', '--help'], ['use', '--help']):
+        result = run(*args)
+        assert result.returncode == 0 and result.stdout.startswith('Usage: modelctl ' + args[0]), args
+    sizes = [r['size'] for r in json.loads(run('list', '--json', '--sort', 'size').stdout)]
+    assert sizes == sorted(sizes, reverse=True)
+    assert [r['size'] for r in json.loads(run('list', '--json', '-s=size', '-r').stdout)] == sizes[::-1]
+    found = json.loads(run('list', 'QWEN3.8-27B', '--json').stdout)
+    assert found and all('qwen3.8-27b' in r['id'] for r in found)
+    for args in (['list', '--sort', 'bogus'], ['list', '--sort'], ['list', 'a', 'b']):
+        result = run(*args)
+        assert result.returncode == 2 and 'Traceback' not in result.stderr, args
 
     # Load the module against a tiny fake store to test verification and generated config.
     files = []

@@ -44,7 +44,7 @@ Usage: modelctl [COMMAND] [MODEL] [OPTIONS]
 
 See what's here
   (no command)            Show what is running
-  list [--all]            Show models; --all adds assets and missing entries
+  list [FILTER] [OPTIONS] Show models; see modelctl list --help
   status [MODEL]          Show one model in detail, or what is running
 
 Run a model
@@ -74,7 +74,76 @@ Options
   NO_COLOR=1              Disable color
 
 When piped, status keeps its original one-line-per-model format for scripts.
+Every command accepts --help.
 '''
+
+SORTS = ('name', 'model', 'runtime', 'ctx', 'size', 'state')
+
+HELP = {
+    'list': '''\
+Usage: modelctl list [FILTER] [OPTIONS]
+
+Show the models in the catalog. Running models come first unless --sort is given.
+
+  FILTER                  Keep models whose name, alias, model or runtime contains
+                          this text (case-insensitive), e.g. modelctl list qwen
+  -s, --sort KEY          Sort by name, model, runtime, ctx, size or state.
+                          ctx and size sort largest first
+  -r, --reverse           Reverse the order
+  --all                   Include assets and missing entries
+  --json                  Machine-readable output (filters and sorting apply)
+  --refresh               Recheck installed files instead of using cached results
+
+Examples
+  modelctl list --sort size          Largest first
+  modelctl list -s size -r           Smallest first
+  modelctl list llama.cpp -s ctx     llama.cpp models by context
+''',
+    'status': '''\
+Usage: modelctl status [MODEL] [--json]
+
+Show one model in detail, or every running model. When piped, prints one
+line per model for scripts.
+''',
+    'start': '''\
+Usage: modelctl start MODEL [--quiet] [--force]
+
+Start a model server in the background and wait until it answers.
+  --quiet                 Hide progress
+  --force                 Start even if an unmanaged server is using memory
+''',
+    'stop': '''\
+Usage: modelctl stop MODEL [--quiet]
+
+Stop a server started by modelctl.
+''',
+    'use': '''\
+Usage: modelctl use [--quiet] HARNESS MODEL [ARGS]
+
+Start the model if needed, then open omp or pi in this directory. ARGS go to
+the harness (e.g. --thinking xhigh). A server that use started stops when the
+last session exits.
+''',
+    'run': '''\
+Usage: modelctl run MODEL [ARGS]
+
+Run a model server or interactive harness in the foreground. ARGS go to it.
+''',
+    'logs': 'Usage: modelctl logs MODEL\n\nFollow a server log.\n',
+    'path': 'Usage: modelctl path MODEL\n\nPrint the canonical model path.\n',
+    'endpoint': 'Usage: modelctl endpoint MODEL [--json]\n\nPrint the server URL, or its metadata as JSON.\n',
+    'doctor': '''\
+Usage: modelctl doctor [MODEL]
+
+Verify all models, or hash one model's files and runtime against its manifest.
+''',
+    'omp': 'Usage: modelctl omp MODEL [OMP_ARGS]\n\nRun OMP with generated model metadata.\n',
+    'dsh': '''\
+Usage: modelctl dsh MODEL [--prepare] [web|headless] [DSH_ARGS]
+
+Run PTC against an already-running server; default: web.
+''',
+}
 
 
 class Failure(Exception):
@@ -1039,7 +1108,7 @@ def show_running(as_json):
         print('\nNext: modelctl list · modelctl start NAME')
 
 
-def show_list(show_all, as_json, refresh):
+def show_list(show_all, as_json, refresh, query=None, sort=None, reverse=False):
     catalog, processes = Catalog(), Processes()
     ready = catalog.readiness(refresh)
     rows = []
@@ -1049,13 +1118,29 @@ def show_list(show_all, as_json, refresh):
                          title=model.title, kind=model.kind, runtime=model.runtime, port=model.port,
                          context=model.context, output=model.output, size=ready[model.id]['size'],
                          state=state, status=model.entry.get('status'), path=str(model.path)))
+    if query:
+        needle = query.lower()
+        rows = [r for r in rows if any(needle in str(r[k] or '').lower()
+                                       for k in ('name', 'id', 'alias', 'title', 'runtime'))]
+    if sort:
+        rank = {'running': 0, 'starting': 1, 'external': 2, 'failed': 3, 'ready': 4, 'stopped': 5}
+        key = {'name': lambda r: r['name'], 'model': lambda r: r['title'].lower(),
+               'runtime': lambda r: r['runtime'].lower(), 'ctx': lambda r: -(r['context'] or 0),
+               'size': lambda r: -(r['size'] or 0), 'state': lambda r: rank.get(r['state'], 9)}[sort]
+        rows.sort(key=key)
+    if reverse:
+        rows.reverse()
     if as_json:
         print(json.dumps(rows, indent=2))
         return
     order = {'running': 0, 'external': 0, 'starting': 0, 'failed': 0}
     shown = [r for r in rows if show_all or
              (r['kind'] != 'asset' and r['state'] != 'missing')]
-    shown.sort(key=lambda r: (order.get(r['state'], 1), not r['alias']))
+    if not sort and not reverse:
+        shown.sort(key=lambda r: (order.get(r['state'], 1), not r['alias']))
+    if not shown:
+        print(f'No models match {query}.' if query else 'No models.')
+        return
     cells = [[r['name'], r['title'], r['runtime'], context_text(r['context']),
               size_text(r['size']), state_text(r['state'])] for r in shown]
     for row, line in zip(shown, table(
@@ -1150,6 +1235,28 @@ def take(args, *flags):
     return found
 
 
+def option(args, *names):
+    """Remove a valued option (--name VALUE or --name=VALUE) from args."""
+    for i, arg in enumerate(args):
+        for name in names:
+            if arg == name:
+                if i + 1 >= len(args):
+                    raise Failure(f'{name} needs a value.', 2)
+                value = args[i + 1]
+                del args[i:i + 2]
+                return value
+            if arg.startswith(name + '='):
+                del args[i]
+                return arg.split('=', 1)[1]
+    return None
+
+
+def wants_help(command, args):
+    """--help anywhere, except where later arguments belong to a harness or server."""
+    forwards = command in ('use', 'run', 'omp', 'dsh')
+    return any(a in ('-h', '--help') for a in (args[:1] if forwards else args))
+
+
 def no_extra(args):
     if args:
         raise Failure(f'Unexpected argument: {args[0]}', 2)
@@ -1187,6 +1294,9 @@ def main(argv):
     if command in ('', '--json'):
         show_running(command == '--json')
         return 0
+    if command in HELP and wants_help(command, args):
+        print(HELP[command], end='')
+        return 0
     if command in ('__complete', '__names'):
         if len(args) != 1:
             return 2
@@ -1195,9 +1305,14 @@ def main(argv):
         exec_legacy(command, *args)
 
     if command == 'list':
-        flags = take(args, '--all', '--json', '--refresh')
+        flags = take(args, '--all', '--json', '--refresh', '-r', '--reverse')
+        sort = option(args, '-s', '--sort')
+        if sort is not None and sort not in SORTS:
+            raise Failure(f'Unknown sort key: {sort}. Choose {", ".join(SORTS)}.', 2)
+        query = args.pop(0) if args and not args[0].startswith('-') else None
         no_extra(args)
-        show_list(flags['--all'], flags['--json'], flags['--refresh'])
+        show_list(flags['--all'], flags['--json'], flags['--refresh'], query, sort,
+                  flags['-r'] or flags['--reverse'])
         return 0
     if command == 'status':
         flags = take(args, '--json')
