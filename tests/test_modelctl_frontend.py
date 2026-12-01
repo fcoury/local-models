@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory() as temp:
 
     # Legacy profiles: identical output and exit codes through the front end.
     ids = [l.split('\t')[0] for l in run('__complete', 'all', script='modelctl-legacy').stdout.splitlines()]
-    assert len(ids) == 29
+    assert len(ids) == 26
     for model in ids:
         for args in (['path', model], ['endpoint', model], ['endpoint', model, '--json'],
                      ['endpoint', model, '--bogus']):
@@ -62,7 +62,7 @@ with tempfile.TemporaryDirectory() as temp:
     row = run('status', MODEL).stdout.split()
     assert row[0] == MODEL and row[1] in ('running', 'stopped', 'external', 'unverified'), row
     rows = json.loads(run('list', '--json').stdout)
-    assert len(rows) == 33 and len({r['name'] for r in rows}) == 33
+    assert len(rows) == 30 and len({r['name'] for r in rows}) == 30
     for args in (['list', '--help'], ['list', '-h'], ['start', '--help'], ['use', '--help']):
         result = run(*args)
         assert result.returncode == 0 and result.stdout.startswith('Usage: modelctl ' + args[0]), args

@@ -45,9 +45,6 @@ Available services:
 - `qwen3.8-27b` on port 8080; this is the Qwen Code backend.
 - `qwen3.8-27b-fixed-v22-4` on port 8085; this reuses the Q8 weights with a
   pinned fixed Jinja template for controlled Vibebench comparisons.
-- `signal-3.8-flash-next-iq4-xs` on port 8086 and
-  `signal-3.8-flash-next-iq4-xs-mtp` on port 8087; mutually exclusive plain and
-  MTP profiles for controlled Signal comparisons.
 - `qwen3.8-27b-mlxfast-mtp-server` on port 8083; native MLX.fast MTP for
   OpenAI-compatible clients and `modelbench`.
 - `deepseek-v4.1-flash-maya-xs-64k` on port 8011; text/tools through
@@ -162,37 +159,6 @@ file cache left by the download; start it only when system memory pressure is
 low. In the direct API trial, automatic tool choice returned valid arguments,
 while `tool_choice=required` returned an empty argument object.
 
-## Signal 3.8 Flash Next
-
-The Signal profiles share the AP-IQ4_XS backbone and F16 vision projector in
-`~/models/gguf/qwen/signal-3.8-flash-next-ap-iq4-xs`. The MTP profile adds the
-separate Q8 draft head from the same directory. Both use a single 65,536-token
-slot, q8 KV cache, lazy expert loading, Signal's recommended sampling, and the
-pinned Signal MTP fork at `~/code/llama.cpp-signal38`. The checkout pins
-`LaurentZuijdwijk/llama.cpp`'s `vulkan/qwen4exp-rocmfpx` branch at
-`de39c1db9efb6bc8c94a2db4afa4607398c84998`, plus the one-line macOS
-portability patch in `compat/llama-signal38-macos.patch`. This separate checkout
-keeps the existing Qwen profile's qualified runtime unchanged.
-
-Run only one Signal profile at a time. For the normal MTP setup:
-
-```fish
-modelctl doctor signal-3.8-flash-next-iq4-xs-mtp
-modelctl omp signal-3.8-flash-next-iq4-xs-mtp --thinking off
-```
-
-For controlled measurements, start either profile and run the same smoke test:
-
-```bash
-modelctl start signal-3.8-flash-next-iq4-xs-mtp
-python3 tests/smoke_signal38.py --live signal-3.8-flash-next-iq4-xs-mtp
-modelctl stop signal-3.8-flash-next-iq4-xs-mtp
-```
-
-The MTP launcher uses four-token drafts and
-`--no-spec-draft-backend-sampling`, ensuring accepted draft tokens follow the
-configured min-p and other sampler settings.
-
 ## GLM 5.3 Flash evaluation profile
 
 `glm-5.3-flash-q2` serves the pinned Q2 GGUF through the qualified DS4 GLM
@@ -211,33 +177,6 @@ modelctl stop glm-5.3-flash-q2
 The readiness check pins the DS4 source commit, verifies that the server binary
 is current, and checks the model's exact byte size. `doctor` additionally
 verifies the full 96.5 GB SHA-256, so it is intentionally slower than `status`.
-
-## Qwen3.8 Flash Next DwarfStar IQ2 MTP
-
-The `qwen3.8-flash-next-iq2-mtp` profile serves the tested IQ2 model with
-embedded MTP and exact sampling at `http://127.0.0.1:8008/v1`, using API model
-`qwen3.8-flash-next`. It has a 32,768-token context, a 16,384-token default
-output limit, 1,024-token prefill chunks, and text/tool support. Thinking and
-temperature are selected by the API client; OMP defaults to medium thinking.
-
-```fish
-modelctl omp qwen3.8-flash-next-iq2-mtp --thinking off
-# Or manage the API server yourself:
-modelctl start qwen3.8-flash-next-iq2-mtp
-modelctl endpoint qwen3.8-flash-next-iq2-mtp --json
-modelctl stop qwen3.8-flash-next-iq2-mtp
-```
-
-Weights and the required 32 GB PLE sidecar live in
-`~/models/gguf/qwen/qwen3.8-flash-next-ds4-iq2`; the pinned runtime is
-`~/code/ds4-qwen3.8-flash-next`. This text-only profile has no vision encoder.
-Run one large model at a time.
-
-`modelctl doctor qwen3.8-flash-next-iq2-mtp` verifies both full SHA-256 hashes
-as well as runtime readiness. Fish completion discovers the profile automatically.
-The profile is also registered for `modelbench preflight` and `modelbench run`.
-For a short API completion, tool round trip, and streaming check, start the
-server and run `python3 tests/smoke_qwen38_ds4.py --live`.
 
 ## Qwen fixed-template comparison profile
 

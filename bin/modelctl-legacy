@@ -18,20 +18,6 @@ MUSE_GLIMMER_HARNESS_DIR="$MUSE_GLIMMER_HARNESS_REPO/agentic-fundamentals"
 MUSE_GLIMMER_HARNESS_VENV="${MUSE_GLIMMER_HARNESS_VENV:-$MODEL_HOME/runtime/muse-glimmer-harness-venv}"
 QWEN_FIXED_TEMPLATE="$MODEL_HOME/templates/qwen3.8/froggeric-v22.4.jinja"
 QWEN_FIXED_TEMPLATE_SHA256="696c4f110ae05f349f381b9c7f3ef40172adc369e918f18738fec0036d14fc7b"
-SIGNAL38_MODEL_DIR="$MODEL_HOME/gguf/qwen/signal-3.8-flash-next-ap-iq4-xs"
-SIGNAL38_MODEL="Signal-3.8-Flash-Next-AP-IQ4_XS.gguf"
-SIGNAL38_MMPROJ="mmproj-F16.gguf"
-SIGNAL38_MTP="Qwen3.8-Flash-Next-MTP-Q8_0.gguf"
-SIGNAL38_MODEL_BYTES="90447294816"
-SIGNAL38_MMPROJ_BYTES="904004128"
-SIGNAL38_MTP_BYTES="4135893376"
-SIGNAL38_MODEL_SHA256="7fadb6b29035377204aed0d0085d3f58cc65fc7b4c3aa79f8f3f84fdfc304529"
-SIGNAL38_MMPROJ_SHA256="f456cd796fdbdef0cadb22710b54e0071b6cdf22c07963365baa898267aec517"
-SIGNAL38_MTP_SHA256="04f6521d237acdfcc1eec0211b61b22705ed7564e6097b1d664c358aac857eda"
-SIGNAL38_RUNTIME_ROOT="${SIGNAL38_RUNTIME_ROOT:-$HOME/code/llama.cpp-signal38}"
-SIGNAL38_RUNTIME_COMMIT="de39c1db9efb6bc8c94a2db4afa4607398c84998"
-SIGNAL38_RUNTIME_BUILD="build-signal-mtp"
-SIGNAL38_RUNTIME_PATCH="$MODELCTL_ROOT/compat/llama-signal38-macos.patch"
 DEEPSEEK41_DS4_ROOT="${DEEPSEEK41_DS4_ROOT:-$HOME/code/ds4-deepseek-v4.1-flash}"
 DEEPSEEK41_DS4_COMMIT="fc80bd695da76ee14bcb86820bf900a5cdfda806"
 DEEPSEEK41_MODEL_BYTES="365713686528"
@@ -39,11 +25,6 @@ DEEPSEEK41_MODEL_SHA256="5296e85ff64b42ecb62c8d0c0c54e1caa07e3df8e93112f2365ebba
 MAYA_DS4_ROOT="${MAYA_DS4_ROOT:-$HOME/code/ds4-maya-xs}"
 MAYA_DS4_COMMIT="0dff39f91721bcf3472813c6d2bebf9353df2a1a"
 MAYA_MODEL_SHA256="f414995b3797f77009634fac995f50834e70393771f9423fca984c892503b42a"
-QWEN38_DS4_ROOT="${QWEN38_DS4_ROOT:-$HOME/code/ds4-qwen3.8-flash-next}"
-QWEN38_DS4_COMMIT="ffd85d426313ace6dae805e9f2fb4424d5b427fd"
-QWEN38_DS4_MODEL_DIR="$MODEL_HOME/gguf/qwen/qwen3.8-flash-next-ds4-iq2"
-QWEN38_DS4_MODEL="Qwen3.8-Flash-Next-IQ2XXSImatrix-MXFP4Down-MTP.gguf"
-QWEN38_DS4_PLE="Qwen3.8-Flash-Next-PLE-Q4_1.gguf"
 SUSHI_MIMO_MODEL_DIR="$MODEL_HOME/sushi/mimo-v2.6-flash-2.3bpw"
 SUSHI_MIMO_RUNTIME_ROOT="${SUSHI_MIMO_RUNTIME_ROOT:-$MODEL_HOME/runtime/sushi-v1.2.1/sushi-macos-arm64}"
 SUSHI_MIMO_MANIFEST="$MODELCTL_ROOT/manifests/mimo-v2.6-flash-sushi-2.3bpw.json"
@@ -79,11 +60,8 @@ deepseek-v4.1-flash-sushi-stq-175
 deepseek-v4.1-flash-sushi-stq-175-v2
 qwen3.8-27b
 qwen3.8-27b-fixed-v22-4
-qwen3.8-flash-next-iq2-mtp
 mimo-v2.6-flash-sushi-2.3bpw
 strands-decider-2b-v21
-signal-3.8-flash-next-iq4-xs
-signal-3.8-flash-next-iq4-xs-mtp
 qwen3.8-27b-mlxfast-mtp
 qwen3.8-27b-mlxfast-mtp-server
 deepseek-v4.1-flash-q2-32k
@@ -140,14 +118,11 @@ label() {
     deepseek-v4.1-flash-sushi-stq-175-v2) echo "DeepSeek V4.1 Flash Sushi STQ 1.75bpw revision 2 (90 GiB)" ;;
     qwen3.8-27b-abliterated-oq8e-mtp) echo "Qwen3.8 27B Abliterated oQ8e MTP (oMLX)" ;;
     deepseek-v4.1-flash-maya-xs-64k) echo "DeepSeek V4.1 Flash 1017 Maya-XS Abliterated 64K (DwarfStar Metal)" ;;
-    qwen3.8-flash-next-iq2-mtp) echo "Qwen3.8 Flash Next IQ2 MTP 32K (DwarfStar Metal)" ;;
     deepseek-v4.1-flash-q2-32k) echo "DeepSeek V4.1 Flash 1017 Q2 32K (DwarfStar SSD)" ;;
     qwen3.8-27b) echo "Qwen3.8 27B Q8 (llama.cpp)" ;;
     qwen3.8-27b-fixed-v22-4) echo "Qwen3.8 27B Q8 + Froggeric fixed template v22.4" ;;
     mimo-v2.6-flash-sushi-2.3bpw) echo "MiMo V2.6 Flash Sushi 2.3bpw 128K (Sushi Metal)" ;;
     strands-decider-2b-v21) echo "Strands Decider 2B v21 (MLX decision service)" ;;
-    signal-3.8-flash-next-iq4-xs) echo "Signal 3.8 Flash Next AP-IQ4_XS 64K (llama.cpp Metal)" ;;
-    signal-3.8-flash-next-iq4-xs-mtp) echo "Signal 3.8 Flash Next AP-IQ4_XS + MTP 64K (llama.cpp Metal)" ;;
     qwen3.8-27b-mlxfast-mtp) echo "Qwen3.8 27B MLX.fast native MTP harness" ;;
     qwen3.8-27b-mlxfast-mtp-server) echo "Qwen3.8 27B MLX.fast native MTP OpenAI server" ;;
     glm-5.3-flash-q2) echo "GLM 5.3 Flash Q2 65K (DS4)" ;;
@@ -173,7 +148,7 @@ kind() {
     qwen3.8-flash-next-iq-mlx-4.7bpw) echo service ;;
     deepseek-v4.1-flash-maya-xs-64k) echo service ;;
     deepseek-v4.1-flash-q2-32k|deepseek-v4.1-flash-sushi-stq-175|deepseek-v4.1-flash-sushi-stq-175-v2|qwen3.8-27b-abliterated-oq8e-mtp) echo service ;;
-    qwen3.8-27b|qwen3.8-27b-fixed-v22-4|qwen3.8-flash-next-iq2-mtp|mimo-v2.6-flash-sushi-2.3bpw|strands-decider-2b-v21|signal-3.8-flash-next-iq4-xs|signal-3.8-flash-next-iq4-xs-mtp|qwen3.8-27b-mlxfast-mtp-server|glm-5.3-flash-q2|glm-5.3-flash-q2-131k|minimax-h3-standard|minimax-h3-heretic|muse-glimmer-30b-server)
+    qwen3.8-27b|qwen3.8-27b-fixed-v22-4|mimo-v2.6-flash-sushi-2.3bpw|strands-decider-2b-v21|qwen3.8-27b-mlxfast-mtp-server|glm-5.3-flash-q2|glm-5.3-flash-q2-131k|minimax-h3-standard|minimax-h3-heretic|muse-glimmer-30b-server)
       echo service
       ;;
     muse-glimmer-30b|qwen3.8-27b-mlxfast-mtp)
@@ -193,14 +168,11 @@ port() {
     deepseek-v4.1-flash-sushi-stq-175-v2) echo 18352 ;;
     qwen3.8-27b-abliterated-oq8e-mtp) echo 18320 ;;
     deepseek-v4.1-flash-maya-xs-64k) echo 8011 ;;
-    qwen3.8-flash-next-iq2-mtp) echo 8008 ;;
     mimo-v2.6-flash-sushi-2.3bpw) echo 12345 ;;
     strands-decider-2b-v21) echo 8010 ;;
     deepseek-v4.1-flash-q2-32k) echo 8009 ;;
     qwen3.8-27b) echo 8080 ;;
     qwen3.8-27b-fixed-v22-4) echo 8085 ;;
-    signal-3.8-flash-next-iq4-xs) echo 8086 ;;
-    signal-3.8-flash-next-iq4-xs-mtp) echo 8087 ;;
     qwen3.8-27b-mlxfast-mtp-server) echo 8083 ;;
     glm-5.3-flash-q2) echo 8004 ;;
     glm-5.3-flash-q2-131k) echo 8007 ;;
@@ -219,13 +191,11 @@ api_model() {
     deepseek-v4.1-flash-sushi-stq-175-v2) echo deepseek-v41-1017-stq-175-v2-89630812 ;;
     qwen3.8-27b-abliterated-oq8e-mtp) echo qwen-oq8e ;;
     deepseek-v4.1-flash-maya-xs-64k) echo deepseek-v4.1-flash ;;
-    qwen3.8-flash-next-iq2-mtp) echo qwen3.8-flash-next ;;
     mimo-v2.6-flash-sushi-2.3bpw) echo mimo-v2.6-flash-2.3bpw ;;
     strands-decider-2b-v21) echo strands-decider-2b-hobson-v21 ;;
     deepseek-v4.1-flash-q2-32k) echo deepseek-v4.1-flash ;;
     qwen3.8-27b) echo 'ggml-org/Qwen3.8-27B-GGUF:Q8_0' ;;
     qwen3.8-27b-fixed-v22-4) echo 'qwen3.8-27b-q8-fixed-v22.4' ;;
-    signal-3.8-flash-next-iq4-xs|signal-3.8-flash-next-iq4-xs-mtp) echo 'signal-3.8-flash-next' ;;
     qwen3.8-27b-mlxfast-mtp-server) echo 'qwen3.8-27b-mlxfast-mtp-server' ;;
     glm-5.3-flash-q2|glm-5.3-flash-q2-131k) echo 'glm-5.3-flash' ;;
     muse-glimmer-30b-server) echo 'muse-glimmer' ;;
@@ -241,10 +211,8 @@ context_size() {
     deepseek-v4.1-flash-maya-xs-64k) echo 65536 ;;
     deepseek-v4.1-flash-q2-32k) echo 32768 ;;
     qwen3.8-27b|qwen3.8-27b-fixed-v22-4|muse-glimmer-30b-server) echo 131072 ;;
-    qwen3.8-flash-next-iq2-mtp) echo 32768 ;;
     mimo-v2.6-flash-sushi-2.3bpw) echo 131072 ;;
     strands-decider-2b-v21) echo 4096 ;;
-    signal-3.8-flash-next-iq4-xs|signal-3.8-flash-next-iq4-xs-mtp) echo 65536 ;;
     qwen3.8-27b-mlxfast-mtp-server) echo 40960 ;;
     glm-5.3-flash-q2) echo 65536 ;;
     glm-5.3-flash-q2-131k) echo 131072 ;;
@@ -260,9 +228,6 @@ output_size() {
     deepseek-v4.1-flash-maya-xs-64k) echo 16384 ;;
     deepseek-v4.1-flash-q2-32k) echo 16384 ;;
     mimo-v2.6-flash-sushi-2.3bpw) echo 32768 ;;
-    qwen3.8-flash-next-iq2-mtp|signal-3.8-flash-next-iq4-xs|signal-3.8-flash-next-iq4-xs-mtp)
-      echo 16384
-      ;;
     qwen3.8-27b|qwen3.8-27b-fixed-v22-4|qwen3.8-27b-mlxfast-mtp-server|glm-5.3-flash-q2|glm-5.3-flash-q2-131k|muse-glimmer-30b-server)
       echo 32768
       ;;
@@ -339,7 +304,7 @@ omp_family() {
     mimo-v2.6-flash-sushi-2.3bpw) echo sushi ;;
     deepseek-v4.1-flash-q2-32k|deepseek-v4.1-flash-maya-xs-64k) echo deepseek41-ds4 ;;
     glm-5.3-flash-q2|glm-5.3-flash-q2-131k) echo glm-ds4 ;;
-    qwen3.8-27b|qwen3.8-27b-fixed-v22-4|qwen3.8-flash-next-iq2-mtp|signal-3.8-flash-next-iq4-xs|signal-3.8-flash-next-iq4-xs-mtp|qwen3.8-27b-mlxfast-mtp-server) echo qwen ;;
+    qwen3.8-27b|qwen3.8-27b-fixed-v22-4|qwen3.8-27b-mlxfast-mtp-server) echo qwen ;;
     *) return 1 ;;
   esac
 }
@@ -443,7 +408,7 @@ write_omp_models() {
     qwen)
       local input='["text"]'
       case "$id" in
-        qwen3.8-27b|qwen3.8-27b-fixed-v22-4|signal-3.8-flash-next-iq4-xs|signal-3.8-flash-next-iq4-xs-mtp) input='["text", "image"]' ;;
+        qwen3.8-27b|qwen3.8-27b-fixed-v22-4) input='["text", "image"]' ;;
       esac
       jq -n \
         --arg provider "$provider" \
@@ -611,11 +576,9 @@ model_path() {
     deepseek-v4.1-flash-maya-xs-64k) echo "$MODEL_HOME/gguf/deepseek/deepseek-v4.1-flash-1017-maya-xs-abliterated-7832036c/DeepSeek-V4.1-Flash-1017-Maya-XS-Abliterated.gguf" ;;
     strands-decider-2b-v21) echo "$STRANDS_DECIDER_DIR" ;;
     mimo-v2.6-flash-sushi-2.3bpw) echo "$SUSHI_MIMO_MODEL_DIR" ;;
-    qwen3.8-flash-next-iq2-mtp) echo "$QWEN38_DS4_MODEL_DIR/$QWEN38_DS4_MODEL" ;;
     deepseek-v4.1-flash-q2-32k) echo "$MODEL_HOME/gguf/deepseek/deepseek-v4.1-flash-1017-q2/DeepSeek-V4.1-Flash-1017-IQ2_XXS-Q2_K-imatrix.gguf" ;;
     qwen3.8-27b) echo "$MODEL_HOME/aliases/qwen3.8-27b" ;;
     qwen3.8-27b-fixed-v22-4) echo "$MODEL_HOME/aliases/qwen3.8-27b" ;;
-    signal-3.8-flash-next-iq4-xs|signal-3.8-flash-next-iq4-xs-mtp) echo "$SIGNAL38_MODEL_DIR/$SIGNAL38_MODEL" ;;
     qwen3.8-27b-mlxfast-mtp) echo "$MODEL_HOME/mlx/qwen/qwen3.8-27b-mlxfast-mtp" ;;
     qwen3.8-27b-mlxfast-mtp-server) echo "$MODEL_HOME/mlx/qwen/qwen3.8-27b-mlxfast-mtp" ;;
     glm-5.3-flash-q2|glm-5.3-flash-q2-131k) echo "$MODEL_HOME/gguf/glm-5.3-flash-antirez/GLM-5.3-Flash-Q2.gguf" ;;
@@ -713,16 +676,6 @@ ready() {
         -f "$SUSHI_MIMO_MODEL_DIR/model.safetensors.index.json" ]] &&
         sushi_mimo_sizes_match
       ;;
-    qwen3.8-flash-next-iq2-mtp)
-      [[ -f "$(model_path "$id")" &&
-        "$(/usr/bin/stat -f '%z' "$(model_path "$id")")" == 50343093376 &&
-        -f "$QWEN38_DS4_MODEL_DIR/$QWEN38_DS4_PLE" &&
-        "$(/usr/bin/stat -f '%z' "$QWEN38_DS4_MODEL_DIR/$QWEN38_DS4_PLE")" == 32000157440 &&
-        -x "$QWEN38_DS4_ROOT/ds4-server" &&
-        "$(git -C "$QWEN38_DS4_ROOT" rev-parse HEAD 2>/dev/null)" == "$QWEN38_DS4_COMMIT" ]] &&
-        git -C "$QWEN38_DS4_ROOT" diff --quiet HEAD -- &&
-        make -q -C "$QWEN38_DS4_ROOT" ds4-server
-      ;;
     deepseek-v4.1-flash-q2-32k)
       [[ -f "$(model_path "$id")" &&
         "$(/usr/bin/stat -L -f '%z' "$(model_path "$id")")" == "$DEEPSEEK41_MODEL_BYTES" &&
@@ -740,20 +693,6 @@ ready() {
         -f "$QWEN_FIXED_TEMPLATE" &&
         "$(shasum -a 256 "$QWEN_FIXED_TEMPLATE" | awk '{ print $1 }')" == "$QWEN_FIXED_TEMPLATE_SHA256" &&
         -x "$(command -v llama-server 2>/dev/null)" ]]
-      ;;
-    signal-3.8-flash-next-iq4-xs|signal-3.8-flash-next-iq4-xs-mtp)
-      [[ -f "$SIGNAL38_MODEL_DIR/$SIGNAL38_MODEL" &&
-        "$(/usr/bin/stat -f '%z' "$SIGNAL38_MODEL_DIR/$SIGNAL38_MODEL")" == "$SIGNAL38_MODEL_BYTES" &&
-        -f "$SIGNAL38_MODEL_DIR/$SIGNAL38_MMPROJ" &&
-        "$(/usr/bin/stat -f '%z' "$SIGNAL38_MODEL_DIR/$SIGNAL38_MMPROJ")" == "$SIGNAL38_MMPROJ_BYTES" &&
-        -x "$SIGNAL38_RUNTIME_ROOT/$SIGNAL38_RUNTIME_BUILD/bin/llama-server" &&
-        "$(git -C "$SIGNAL38_RUNTIME_ROOT" rev-parse HEAD 2>/dev/null)" == "$SIGNAL38_RUNTIME_COMMIT" &&
-        -f "$SIGNAL38_RUNTIME_PATCH" ]] &&
-        cmp -s "$SIGNAL38_RUNTIME_PATCH" \
-          <(git -c diff.mnemonicprefix=false -C "$SIGNAL38_RUNTIME_ROOT" diff -U0 -- src/llama-ple-disk.cpp) &&
-        { [[ "$id" != signal-3.8-flash-next-iq4-xs-mtp ]] ||
-          [[ -f "$SIGNAL38_MODEL_DIR/$SIGNAL38_MTP" &&
-            "$(/usr/bin/stat -f '%z' "$SIGNAL38_MODEL_DIR/$SIGNAL38_MTP")" == "$SIGNAL38_MTP_BYTES" ]]; }
       ;;
     glm-5.3-flash-q2|glm-5.3-flash-q2-131k)
       [[ -f "$(model_path "$id")" &&
@@ -827,10 +766,6 @@ healthy() {
       curl -fsS --max-time 2 "http://127.0.0.1:$service_port/v1/models" 2>/dev/null |
         jq -e '.data | any(.id == "mimo-v2.6-flash-2.3bpw" and .loaded == true and .state == "ready")' >/dev/null 2>&1
       ;;
-    qwen3.8-flash-next-iq2-mtp)
-      curl -fsS --max-time 2 "http://127.0.0.1:$service_port/v1/models" 2>/dev/null |
-        jq -e '.data | any(.id == "qwen3.8-flash-next")' >/dev/null 2>&1
-      ;;
     qwen3.8-27b)
       curl -fsS --max-time 2 "http://127.0.0.1:$service_port/health" >/dev/null 2>&1
       ;;
@@ -874,25 +809,6 @@ require_qwen_variant_peer_stopped() {
   [[ -n "$peer" ]] || return 0
   if service_loaded "$peer" || listening "$peer"; then
     echo "$id reuses the same Qwen weights as $peer; stop $peer before starting this profile." >&2
-    return 1
-  fi
-}
-
-signal_variant_peer() {
-  case "$1" in
-    signal-3.8-flash-next-iq4-xs) echo signal-3.8-flash-next-iq4-xs-mtp ;;
-    signal-3.8-flash-next-iq4-xs-mtp) echo signal-3.8-flash-next-iq4-xs ;;
-    *) return 1 ;;
-  esac
-}
-
-require_signal_variant_peer_stopped() {
-  local id="$1"
-  local peer
-  peer="$(signal_variant_peer "$id" 2>/dev/null || true)"
-  [[ -n "$peer" ]] || return 0
-  if service_loaded "$peer" || listening "$peer"; then
-    echo "$id reuses the same Signal weights as $peer; stop $peer before starting this profile." >&2
     return 1
   fi
 }
@@ -1034,19 +950,6 @@ run_model() {
         --skip-mem-preflight \
         --log-file off --no-update-check "$@"
       ;;
-    qwen3.8-flash-next-iq2-mtp)
-      cd "$QWEN38_DS4_ROOT"
-      exec "$QWEN38_DS4_ROOT/ds4-server" \
-        --metal \
-        --model "$(model_path "$id")" \
-        --ple "$QWEN38_DS4_MODEL_DIR/$QWEN38_DS4_PLE" \
-        --ctx "$(context_size "$id")" \
-        --tokens "$(output_size "$id")" \
-        --prefill-chunk 1024 \
-        --mtp --mtp-exact-sampling \
-        --host 127.0.0.1 \
-        --port "$(port "$id")"
-      ;;
     deepseek-v4.1-flash-q2-32k)
       local kv_dir="$STATE_HOME/kv/$id"
       mkdir -p "$kv_dir"
@@ -1103,38 +1006,6 @@ run_model() {
         --reasoning-preserve \
         --image-min-tokens 1024 \
         --chat-template-kwargs '{"reasoning_effort":"medium"}'
-      ;;
-    signal-3.8-flash-next-iq4-xs)
-      require_signal_variant_peer_stopped "$id"
-      exec "$SIGNAL38_RUNTIME_ROOT/$SIGNAL38_RUNTIME_BUILD/bin/llama-server" \
-        --model "$SIGNAL38_MODEL_DIR/$SIGNAL38_MODEL" \
-        --mmproj "$SIGNAL38_MODEL_DIR/$SIGNAL38_MMPROJ" \
-        --alias 'signal-3.8-flash-next' \
-        --gpu-layers all --fit off --flash-attn on --lazy-mode on \
-        --ctx-size "$(context_size "$id")" --cache-type-k q8_0 --cache-type-v q8_0 \
-        --parallel 1 --host 127.0.0.1 --port "$(port "$id")" \
-        --cors-origins localhost --jinja \
-        --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.05 \
-        --presence-penalty 0 --repeat-penalty 1.0 \
-        --reasoning on --reasoning-preserve --reasoning-effort medium \
-        --image-min-tokens 1024
-      ;;
-    signal-3.8-flash-next-iq4-xs-mtp)
-      require_signal_variant_peer_stopped "$id"
-      exec "$SIGNAL38_RUNTIME_ROOT/$SIGNAL38_RUNTIME_BUILD/bin/llama-server" \
-        --model "$SIGNAL38_MODEL_DIR/$SIGNAL38_MODEL" \
-        --mmproj "$SIGNAL38_MODEL_DIR/$SIGNAL38_MMPROJ" \
-        --alias 'signal-3.8-flash-next' \
-        --gpu-layers all --fit off --flash-attn on --lazy-mode on \
-        --ctx-size "$(context_size "$id")" --cache-type-k q8_0 --cache-type-v q8_0 \
-        --parallel 1 --host 127.0.0.1 --port "$(port "$id")" \
-        --cors-origins localhost --jinja \
-        --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.05 \
-        --presence-penalty 0 --repeat-penalty 1.0 \
-        --reasoning on --reasoning-preserve --reasoning-effort medium \
-        --image-min-tokens 1024 \
-        --spec-type draft-mtp --model-draft "$SIGNAL38_MODEL_DIR/$SIGNAL38_MTP" \
-        --spec-draft-n-max 4 --no-spec-draft-backend-sampling
       ;;
     qwen3.8-27b-mlxfast-mtp)
       exec "$MODEL_HOME/scripts/qwen38-mlxfast-mtp.sh" "$@"
@@ -1247,9 +1118,7 @@ startup_timeout() {
     deepseek-v4.1-flash-maya-xs-64k) echo 300 ;;
     strands-decider-2b-v21) echo 180 ;;
     mimo-v2.6-flash-sushi-2.3bpw) echo 900 ;;
-    qwen3.8-flash-next-iq2-mtp) echo 180 ;;
     deepseek-v4.1-flash-q2-32k) echo 180 ;;
-    signal-3.8-flash-next-iq4-xs|signal-3.8-flash-next-iq4-xs-mtp) echo 900 ;;
     qwen3.8-27b-mlxfast-mtp-server) echo 600 ;;
     glm-5.3-flash-q2|glm-5.3-flash-q2-131k) echo 180 ;;
     *) echo 45 ;;
@@ -1278,7 +1147,6 @@ start_model() {
     exit 1
   fi
   require_qwen_variant_peer_stopped "$id"
-  require_signal_variant_peer_stopped "$id"
   require_glm_variant_peer_stopped "$id"
   require_large_model_exclusive "$id"
   if listening "$id"; then
@@ -1311,8 +1179,6 @@ start_model() {
       "DEEPSEEK41_DS4_ROOT=$DEEPSEEK41_DS4_ROOT" \
       "MAYA_DS4_ROOT=$MAYA_DS4_ROOT" \
       "GLM53_DS4_ROOT=$GLM53_DS4_ROOT" \
-      "SIGNAL38_RUNTIME_ROOT=$SIGNAL38_RUNTIME_ROOT" \
-      "QWEN38_DS4_ROOT=$QWEN38_DS4_ROOT" \
       "SUSHI_MIMO_RUNTIME_ROOT=$SUSHI_MIMO_RUNTIME_ROOT" \
       "STRANDS_DECIDER_SOURCE=$STRANDS_DECIDER_SOURCE" \
       "STRANDS_DECIDER_VENV=$STRANDS_DECIDER_VENV" \
@@ -1386,16 +1252,6 @@ doctor() {
     if ! ready "$requested_id"; then
       echo "missing $requested_id -> $(model_path "$requested_id")"
       return 1
-    fi
-    if [[ "$requested_id" == qwen3.8-flash-next-iq2-mtp ]]; then
-      local model_hash ple_hash
-      model_hash="$(openssl dgst -sha256 "$(model_path "$requested_id")" | awk '{print $NF}')"
-      ple_hash="$(openssl dgst -sha256 "$QWEN38_DS4_MODEL_DIR/$QWEN38_DS4_PLE" | awk '{print $NF}')"
-      [[ "$model_hash" == 31f1e193771a5f3fdaa7af5865e0417513e8e8cac37579d388052ca54c889d4b &&
-        "$ple_hash" == 66db3ab390f4dd5063ecc89cc180f4713898577682347001bf64ab8e328527a1 ]] || {
-        echo "Qwen3.8 DwarfStar model or PLE SHA-256 mismatch." >&2
-        return 1
-      }
     fi
     if [[ "$requested_id" == mimo-v2.6-flash-sushi-2.3bpw ]]; then
       local actual_sha256 expected_sha256 actual_blob expected_blob name file_size
@@ -1477,26 +1333,6 @@ doctor() {
       if [[ "$actual_sha256" != "$MAYA_MODEL_SHA256" ]]; then
         echo "Maya-XS model SHA-256 mismatch: $actual_sha256" >&2
         return 1
-      fi
-    fi
-    if [[ "$requested_id" == signal-3.8-flash-next-iq4-xs || "$requested_id" == signal-3.8-flash-next-iq4-xs-mtp ]]; then
-      local signal_model_sha256 signal_mmproj_sha256 signal_mtp_sha256
-      signal_model_sha256="$(shasum -a 256 "$SIGNAL38_MODEL_DIR/$SIGNAL38_MODEL" | awk '{ print $1 }')"
-      signal_mmproj_sha256="$(shasum -a 256 "$SIGNAL38_MODEL_DIR/$SIGNAL38_MMPROJ" | awk '{ print $1 }')"
-      [[ "$signal_model_sha256" == "$SIGNAL38_MODEL_SHA256" ]] || {
-        echo "Signal model SHA-256 mismatch: $signal_model_sha256" >&2
-        return 1
-      }
-      [[ "$signal_mmproj_sha256" == "$SIGNAL38_MMPROJ_SHA256" ]] || {
-        echo "Signal vision projector SHA-256 mismatch: $signal_mmproj_sha256" >&2
-        return 1
-      }
-      if [[ "$requested_id" == signal-3.8-flash-next-iq4-xs-mtp ]]; then
-        signal_mtp_sha256="$(shasum -a 256 "$SIGNAL38_MODEL_DIR/$SIGNAL38_MTP" | awk '{ print $1 }')"
-        [[ "$signal_mtp_sha256" == "$SIGNAL38_MTP_SHA256" ]] || {
-          echo "Signal MTP draft SHA-256 mismatch: $signal_mtp_sha256" >&2
-          return 1
-        }
       fi
     fi
     echo "All checks passed for $requested_id."
