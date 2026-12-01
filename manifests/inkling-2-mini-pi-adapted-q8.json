@@ -1,0 +1,23 @@
+{
+  "repo": "harness-hub/Inkling-2-Mini-pi-adapted-GGUF",
+  "revision": "610e917bb610be98cbfd0873ad1f28c56775cea5",
+  "files": [
+    {
+      "path": "Inkling-2-Mini-pi-adapted-Q8_0.gguf",
+      "size": 27820099264,
+      "sha256": "1a51644605e6c930123e96c114765f73d6a7c41fc0772e05e8b5a58f5635a430"
+    },
+    {
+      "path": "mmproj-Inkling-2-Mini-Q8_0.gguf",
+      "size": 345910944,
+      "sha256": "233287272ec5ac39b4168677aba54a4c024f202410f5629fac1830e1059f8abb",
+      "repo": "ggml-org/Inkling-2-Mini-GGUF",
+      "revision": "0bdc580634ceac4c4d921f452777bf44228de9af"
+    },
+    {
+      "path": "README.md",
+      "size": 3926,
+      "sha256": "34cf1adbd6ea6345d8a9274ab19da49fe88bd8bbdd45a51740c7859fdcd67200"
+    }
+  ]
+}

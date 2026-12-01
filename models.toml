@@ -541,8 +541,51 @@ reserve_tokens = 16384
 keep_recent_tokens = 8192
 
 [[models]]
-id = "inkling-2-mini-mlx-8bit"
+id = "inkling-2-mini-pi-adapted-q8"
 alias = "inkling"
+name = "Inkling 2 Mini pi-adapted Q8_0 128K (llama.cpp)"
+format = "GGUF"
+runner = "llama.cpp b12864-2924a0e"
+path = "gguf/inkling/pi-adapted-610e917/Inkling-2-Mini-pi-adapted-Q8_0.gguf"
+port = 18441
+context = 131072
+output = 32768
+status = "ready"
+api_model = "inkling-2-mini-pi-adapted"
+bytes = 28166014134
+manifest = "manifests/inkling-2-mini-pi-adapted-q8.json"
+source = "harness-hub/Inkling-2-Mini-pi-adapted-GGUF"
+source_revision = "610e917bb610be98cbfd0873ad1f28c56775cea5"
+runtime_path = "runtime/llama.cpp-b12864/source/build/bin/llama-server"
+runtime_commit = "2924a0e"
+runtime_sha256 = "c307a332f433e3d1c78f9c67f3ef1241e14ee1d648b3f2c8ea310849efc19899"
+quantization = "Q8_0, pi LoRA merged into BF16 before quantizing"
+vision = true
+mtp = false
+consumer = "Pi, OMP, and OpenAI-compatible clients"
+notes = "harness-hub's GRPO LoRA for Pi (effort high, temperature 1.0). Pi Rust screen 2026-11-30: 10/10 in 62 min vs 6/10 in 92 min for the base Q8_0 (benchmarks/inkling-pi-adapter). Vision projector from ggml-org base 0bdc580 (the LoRA only touches language-model attention). Do not force -fa on: it halves decode on Metal. mlock keeps weights resident during big downloads."
+
+[models.launch]
+engine = "llama.cpp"
+slots = 1
+memory_gib = 40
+startup_timeout = 300
+mmproj = "gguf/inkling/pi-adapted-610e917/mmproj-Inkling-2-Mini-Q8_0.gguf"
+# The adapter's training and evaluation settings: temperature 1.0, effort high.
+args = ["-ngl", "99", "--jinja", "--no-webui", "--load-mode", "mlock", "--temp", "1.0"]
+
+[models.harness]
+supported = ["omp", "pi"]
+thinking = ["medium", "high", "xhigh"]
+thinking_default = "high"
+vision = true
+max_output = 32768
+reserve_tokens = 32768
+keep_recent_tokens = 16384
+
+[[models]]
+id = "inkling-2-mini-mlx-8bit"
+alias = "inkling-mlx"
 name = "Inkling 2 Mini 8-bit 128K (mlx-serve)"
 format = "MLX"
 runner = "mlx-serve 26.11.4-pre-release.1"

@@ -12,6 +12,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = 'qwen3.8-flash-next-ud-q4-k-xl'
 INKLING = 'inkling-2-mini-mlx-8bit'
+INKLING_PI = 'inkling-2-mini-pi-adapted-q8'
 BONSAI = 'ternary-bonsai-2.5-27b-pq2-mtp'
 FLASH = 'qwen3.8-flash-next-iq-mlx-4.7bpw'
 sys.dont_write_bytecode = True
@@ -39,9 +40,9 @@ with tempfile.TemporaryDirectory() as temp:
         old = run('__complete', scope, script='modelctl-legacy').stdout
         new = run('__complete', scope).stdout
         added = [l.split('\t')[0] for l in new[len(old):].splitlines()]
-        assert new.startswith(old) and added == ([FLASH, 'deepseek-v4.1-flash-sushi-stq-175-v2'] if scope == 'omp' else []) + [MODEL, INKLING, BONSAI], scope
+        assert new.startswith(old) and added == ([FLASH, 'deepseek-v4.1-flash-sushi-stq-175-v2'] if scope == 'omp' else []) + [MODEL, INKLING_PI, INKLING, BONSAI], scope
     assert run('__complete', 'bogus').returncode == 2
-    assert [l.split('\t')[0] for l in run('__names', 'pi').stdout.splitlines()] == [FLASH, 'flash', 'deepseek-v4.1-flash-sushi-stq-175-v2', 'deepseek', MODEL, 'flash-ud', INKLING, 'inkling', BONSAI, 'bonsai']
+    assert [l.split('\t')[0] for l in run('__names', 'pi').stdout.splitlines()] == [FLASH, 'flash', 'deepseek-v4.1-flash-sushi-stq-175-v2', 'deepseek', MODEL, 'flash-ud', INKLING_PI, 'inkling', INKLING, 'inkling-mlx', BONSAI, 'bonsai']
     names = [l.split('\t')[0] for l in run('__names', 'services').stdout.splitlines()]
     assert {'flash', 'flash-ud', 'deepseek', MODEL} <= set(names)
 
@@ -61,7 +62,7 @@ with tempfile.TemporaryDirectory() as temp:
     row = run('status', MODEL).stdout.split()
     assert row[0] == MODEL and row[1] in ('running', 'stopped', 'external', 'unverified'), row
     rows = json.loads(run('list', '--json').stdout)
-    assert len(rows) == 32 and len({r['name'] for r in rows}) == 32
+    assert len(rows) == 33 and len({r['name'] for r in rows}) == 33
     for args in (['list', '--help'], ['list', '-h'], ['start', '--help'], ['use', '--help']):
         result = run(*args)
         assert result.returncode == 0 and result.stdout.startswith('Usage: modelctl ' + args[0]), args
@@ -114,6 +115,13 @@ with tempfile.TemporaryDirectory() as temp:
     assert inkling.api == inkling.path.name and inkling.max_output <= inkling.entry['harness']['reserve_tokens']
     assert real.folder == real.path.parent
     assert sum(f['size'] for f in inkling.manifest['files']) == inkling.entry['bytes']
+    # The official inkling is the pi-adapted GGUF: vision projector, mlock, no forced flash attention.
+    adapted = ctl.Model(next(m for m in ctl.tomllib.loads((ROOT / 'models.toml').read_text())['models']
+                             if m['id'] == INKLING_PI))
+    command = adapted.command()
+    assert adapted.alias == 'inkling' and adapted.folder == adapted.path.parent and '--mmproj' in command
+    assert command[command.index('--load-mode') + 1] == 'mlock' and '-fa' not in command
+    assert sum(f['size'] for f in adapted.manifest['files']) == adapted.entry['bytes']
     model = ctl.Model(dict(entry, path='gguf/m/a.gguf', manifest=str(manifest),
                            runtime_path='runtime/llama-server',
                            runtime_sha256=hashlib.sha256(b'runtime').hexdigest()))
