@@ -319,8 +319,8 @@ class Model:
 
     @property
     def folder(self):
-        # mlx-serve loads a directory; llama.cpp loads a file inside one.
-        return self.path if self.launch['engine'] == 'mlx-serve' else self.path.parent
+        # mlx-serve and Sushi load a directory; llama.cpp loads a file inside one.
+        return self.path if self.launch['engine'] in ('mlx-serve', 'sushi') else self.path.parent
 
     @property
     def binary(self):
@@ -334,6 +334,11 @@ class Model:
         launch = self.launch
         if launch['engine'] == 'mlx-serve':
             return [str(self.binary), '--model', str(self.path), '--serve', '--host', '127.0.0.1',
+                    '--port', str(self.port), '--ctx-size', str(self.context),
+                    '--max-tokens', str(self.output), *launch['args']]
+        if launch['engine'] == 'sushi':
+            # /health says "loading" until the weights are in memory, so readiness waits for a real load.
+            return [str(self.binary), 'serve', '--model', str(self.path), '--host', '127.0.0.1',
                     '--port', str(self.port), '--ctx-size', str(self.context),
                     '--max-tokens', str(self.output), *launch['args']]
         if launch['engine'] != 'llama.cpp':

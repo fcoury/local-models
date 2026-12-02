@@ -391,27 +391,44 @@ reserve_tokens = 24576
 keep_recent_tokens = 8192
 
 [[models]]
-id = "hy4-flash-q4-k-m"
-name = "Hy4 Flash AngelSlim Q4_K_M"
-format = "Split GGUF"
-runner = "llama.cpp with AngelSlim Metal patch"
-path = "gguf/tencent/hy4-flash-q4-k-m-bcbc7db/Hy4-flash-Q4_K_M-00001-of-00002.gguf"
+id = "hy4-flash-sushi-stq-4bpw"
+alias = "hy4"
+name = "Hy4 Flash Sushi STQ 4bpw 128K (Sushi)"
+format = "Sushi STQ"
+runner = "Sushi 1.9.0-dev2"
+path = "sushi/hy4-flash-stq-4bpw-61528ba"
 port = 18437
-context = 65536
-output = 8192
+context = 131072
+output = 32768
 status = "ready"
-api_model = "hy4-flash-q4-k-m"
-bytes = 168347133632
-source = "AngelSlim/Hy4-flash-GGUF"
-source_revision = "bcbc7db5dcf4162cc1e1b8ed6c65567e843ebe46"
-runtime_path = "~/models/runtime/hy4-flash-angelslim-bcbc7db/source/build/bin/llama-server"
-runtime_commit = "2cbca389f515df455412dafa07e2b1359cc72a6d"
-runtime_sha256 = "3cd99f67b77f82fe98176e959cd3b633f1980347ec81b142e16633077248e04b"
-quantization = "Q4_K_M"
-vision = false
+api_model = "hy4-flash-stq-4bpw-61528ba"
+bytes = 208397804700
+manifest = "manifests/hy4-flash-sushi-stq-4bpw.json"
+source = "beamster/Hy4-Flash-Sushi-STQ-4bpw"
+source_revision = "61528ba635a623f127c5a7b1e1f4ac2c2b0d4885"
+runtime_path = "runtime/sushi-v1.9.0-dev2/sushi-macos-arm64/sushi"
+runtime_sha256 = "bd382d64b0f4b7418311210ec6fd9a037d675bdb404c77c6d899067d09f2dddc"
+quantization = "STQ 4bpw experts, every expert resident (sushi memory-bill: 97 of 117 GiB)"
+vision = true
 mtp = true
-consumer = "OpenCode"
-notes = "Verified two-shard bundle; 64K, one slot, text only, MTP depth 2, native no_think default."
+consumer = "Pi, OMP, and OpenAI-compatible clients"
+notes = "Pre-release Sushi. 2026-12-02 (benchmarks/hy4-sushi): 88 tok/s on a short reply, about 59 after a 32K prompt, 4 concurrent requests 106 tok/s combined; Aider Rust 2/5 first try, 4/5 within two. Replaces the llama.cpp AngelSlim Q4_K_M profile."
+
+[models.launch]
+engine = "sushi"
+slots = 4
+memory_gib = 97
+startup_timeout = 600
+args = ["--no-update-check", "--max-concurrent", "4"]
+
+[models.harness]
+supported = ["omp", "pi"]
+thinking = ["high", "max"]
+thinking_default = "high"
+vision = true
+max_output = 32768
+reserve_tokens = 32768
+keep_recent_tokens = 16384
 
 # Profiles with a [models.launch] table are started by modelctl from this data.
 # The others are catalog entries; bin/modelctl-legacy owns their launch settings.

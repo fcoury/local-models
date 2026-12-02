@@ -14,6 +14,7 @@ MODEL = 'qwen3.8-flash-next-ud-q4-k-xl'
 INKLING = 'inkling-2-mini-mlx-8bit'
 INKLING_PI = 'inkling-2-mini-pi-adapted-q8'
 CAVELING = 'caveling-2-mini-nvfp4'
+HY4 = 'hy4-flash-sushi-stq-4bpw'
 BONSAI = 'ternary-bonsai-2.5-27b-pq2-mtp'
 FLASH = 'qwen3.8-flash-next-iq-mlx-4.7bpw'
 sys.dont_write_bytecode = True
@@ -31,7 +32,7 @@ with tempfile.TemporaryDirectory() as temp:
 
     # Legacy profiles: identical output and exit codes through the front end.
     ids = [l.split('\t')[0] for l in run('__complete', 'all', script='modelctl-legacy').stdout.splitlines()]
-    assert len(ids) == 26
+    assert len(ids) == 25
     for model in ids:
         for args in (['path', model], ['endpoint', model], ['endpoint', model, '--json'],
                      ['endpoint', model, '--bogus']):
@@ -41,9 +42,9 @@ with tempfile.TemporaryDirectory() as temp:
         old = run('__complete', scope, script='modelctl-legacy').stdout
         new = run('__complete', scope).stdout
         added = [l.split('\t')[0] for l in new[len(old):].splitlines()]
-        assert new.startswith(old) and added == ([FLASH, 'deepseek-v4.1-flash-sushi-stq-175-v2'] if scope == 'omp' else []) + [MODEL, CAVELING, INKLING_PI, INKLING, BONSAI], scope
+        assert new.startswith(old) and added == ([FLASH, 'deepseek-v4.1-flash-sushi-stq-175-v2'] if scope == 'omp' else []) + [HY4, MODEL, CAVELING, INKLING_PI, INKLING, BONSAI], scope
     assert run('__complete', 'bogus').returncode == 2
-    assert [l.split('\t')[0] for l in run('__names', 'pi').stdout.splitlines()] == [FLASH, 'flash', 'deepseek-v4.1-flash-sushi-stq-175-v2', 'deepseek', MODEL, 'flash-ud', CAVELING, 'inkling', INKLING_PI, 'inkling-pi', INKLING, 'inkling-mlx', BONSAI, 'bonsai']
+    assert [l.split('\t')[0] for l in run('__names', 'pi').stdout.splitlines()] == [FLASH, 'flash', 'deepseek-v4.1-flash-sushi-stq-175-v2', 'deepseek', HY4, 'hy4', MODEL, 'flash-ud', CAVELING, 'inkling', INKLING_PI, 'inkling-pi', INKLING, 'inkling-mlx', BONSAI, 'bonsai']
     names = [l.split('\t')[0] for l in run('__names', 'services').stdout.splitlines()]
     assert {'flash', 'flash-ud', 'deepseek', MODEL} <= set(names)
 
@@ -55,7 +56,7 @@ with tempfile.TemporaryDirectory() as temp:
     typo = run('start', 'flsh')
     assert typo.returncode == 2 and 'Unknown model: flsh. Did you mean flash' in typo.stderr
     for args in (['bogus'], ['start'], ['use'], ['use', 'vim', 'flash-ud'], ['list', 'a', 'extra'],
-                 ['use', 'pi', 'hy4-flash-q4-k-m'], ['dsh', 'flash-ud'], ['stop', 'minimax-music3']):
+                 ['use', 'pi', 'minimax-music3'], ['dsh', 'flash-ud'], ['stop', 'minimax-music3']):
         result = run(*args)
         assert result.returncode == 2 and 'Traceback' not in result.stderr, (args, result)
 
@@ -124,6 +125,12 @@ with tempfile.TemporaryDirectory() as temp:
         assert adapted.alias == alias and adapted.folder == adapted.path.parent and '--mmproj' in command
         assert command[command.index('--load-mode') + 1] == 'mlock' and '-fa' not in command
         assert sum(f['size'] for f in adapted.manifest['files']) == adapted.entry['bytes']
+    # Sushi profiles load a directory, like mlx-serve.
+    hy4 = ctl.Model(next(m for m in ctl.tomllib.loads((ROOT / 'models.toml').read_text())['models'] if m['id'] == HY4))
+    command = hy4.command()
+    assert command[:4] == [str(hy4.binary), 'serve', '--model', str(hy4.path)] and hy4.folder == hy4.path
+    assert command[command.index('--max-concurrent') + 1] == '4' and hy4.alias == 'hy4'
+    assert sum(f['size'] for f in hy4.manifest['files']) == hy4.entry['bytes']
     model = ctl.Model(dict(entry, path='gguf/m/a.gguf', manifest=str(manifest),
                            runtime_path='runtime/llama-server',
                            runtime_sha256=hashlib.sha256(b'runtime').hexdigest()))

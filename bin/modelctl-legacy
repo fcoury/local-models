@@ -42,18 +42,12 @@ GLM53_DS4_COMMIT="a3db66feefb624585277c33261c52e6521e76421"
 GLM53_MODEL_BYTES="96505816384"
 GLM53_MODEL_SHA256="e81fd6241c6e55a64e1e14e47a3eab61a173fa8d7e4b5c1d1848827119705b32"
 
-HY4_MODEL_DIR="$MODEL_HOME/gguf/tencent/hy4-flash-q4-k-m-bcbc7db"
-HY4_RUNTIME="$MODEL_HOME/runtime/hy4-flash-angelslim-bcbc7db/source/build/bin/llama-server"
-HY4_RECEIPT="$STATE_HOME/benchmarks/hy4-flash-q4-k-m/verification.json"
-HY4_RUNTIME_SHA256="3cd99f67b77f82fe98176e959cd3b633f1980347ec81b142e16633077248e04b"
-
 if [[ "${1:-}" != __complete && "${1:-}" != __metadata ]]; then
   mkdir -p "$LOG_DIR" "$PID_DIR"
 fi
 
 models() {
   cat <<'EOF'
-hy4-flash-q4-k-m
 qwen3.8-flash-next-iq-mlx-4.7bpw
 qwen3.8-27b-abliterated-oq8e-mtp
 deepseek-v4.1-flash-sushi-stq-175
@@ -112,7 +106,6 @@ completion_models() {
 
 label() {
   case "$1" in
-    hy4-flash-q4-k-m) echo "Hy4 Flash AngelSlim Q4_K_M (64K, MTP)" ;;
     qwen3.8-flash-next-iq-mlx-4.7bpw) echo "Qwen3.8 Flash Next iQ-MLX 4.7bpw 64K (mlx-serve)" ;;
     deepseek-v4.1-flash-sushi-stq-175) echo "DeepSeek V4.1 Flash Sushi STQ 1.75bpw (90 GiB)" ;;
     deepseek-v4.1-flash-sushi-stq-175-v2) echo "DeepSeek V4.1 Flash Sushi STQ 1.75bpw revision 2 (90 GiB)" ;;
@@ -144,7 +137,6 @@ label() {
 
 kind() {
   case "$1" in
-    hy4-flash-q4-k-m) echo service ;;
     qwen3.8-flash-next-iq-mlx-4.7bpw) echo service ;;
     deepseek-v4.1-flash-maya-xs-64k) echo service ;;
     deepseek-v4.1-flash-q2-32k|deepseek-v4.1-flash-sushi-stq-175|deepseek-v4.1-flash-sushi-stq-175-v2|qwen3.8-27b-abliterated-oq8e-mtp) echo service ;;
@@ -162,7 +154,6 @@ kind() {
 
 port() {
   case "$1" in
-    hy4-flash-q4-k-m) echo 18437 ;;
     qwen3.8-flash-next-iq-mlx-4.7bpw) echo 18434 ;;
     deepseek-v4.1-flash-sushi-stq-175) echo 18351 ;;
     deepseek-v4.1-flash-sushi-stq-175-v2) echo 18352 ;;
@@ -185,7 +176,6 @@ port() {
 
 api_model() {
   case "$1" in
-    hy4-flash-q4-k-m) echo hy4-flash-q4-k-m ;;
     qwen3.8-flash-next-iq-mlx-4.7bpw) echo qwen3.8-flash-next-iq-4.7bpw-a0e89db ;;
     deepseek-v4.1-flash-sushi-stq-175) echo deepseek-v41-1017-stq-175-07fec972 ;;
     deepseek-v4.1-flash-sushi-stq-175-v2) echo deepseek-v41-1017-stq-175-v2-89630812 ;;
@@ -205,7 +195,6 @@ api_model() {
 
 context_size() {
   case "$1" in
-    hy4-flash-q4-k-m) echo 65536 ;;
     qwen3.8-flash-next-iq-mlx-4.7bpw) echo 65536 ;;
     deepseek-v4.1-flash-sushi-stq-175|deepseek-v4.1-flash-sushi-stq-175-v2|qwen3.8-27b-abliterated-oq8e-mtp) echo 65536 ;;
     deepseek-v4.1-flash-maya-xs-64k) echo 65536 ;;
@@ -222,7 +211,6 @@ context_size() {
 
 output_size() {
   case "$1" in
-    hy4-flash-q4-k-m) echo 8192 ;;
     qwen3.8-flash-next-iq-mlx-4.7bpw) echo 32768 ;;
     deepseek-v4.1-flash-sushi-stq-175|deepseek-v4.1-flash-sushi-stq-175-v2|qwen3.8-27b-abliterated-oq8e-mtp) echo 32768 ;;
     deepseek-v4.1-flash-maya-xs-64k) echo 16384 ;;
@@ -568,7 +556,6 @@ run_dsh() {
 
 model_path() {
   case "$1" in
-    hy4-flash-q4-k-m) echo "$HY4_MODEL_DIR/Hy4-flash-Q4_K_M-00001-of-00002.gguf" ;;
     qwen3.8-flash-next-iq-mlx-4.7bpw) echo "$MODEL_HOME/mlx/qwen/qwen3.8-flash-next-iq-4.7bpw-a0e89db" ;;
     deepseek-v4.1-flash-sushi-stq-175) echo "$MODEL_HOME/sushi/deepseek-v41-1017-stq-175-07fec972" ;;
     deepseek-v4.1-flash-sushi-stq-175-v2) echo "$MODEL_HOME/sushi/deepseek-v41-1017-stq-175-v2-89630812" ;;
@@ -628,11 +615,6 @@ strands_decider_sizes_match() {
 ready() {
   local id="$1"
   case "$id" in
-    hy4-flash-q4-k-m)
-      [[ -x "$HY4_RUNTIME" &&
-        "$(/usr/bin/openssl dgst -sha256 "$HY4_RUNTIME" | awk '{print $NF}')" == "$HY4_RUNTIME_SHA256" ]] &&
-        python3 "$MODELCTL_ROOT/bin/modelctl-hy4-verified.py" "$HY4_MODEL_DIR" "$HY4_RECEIPT"
-      ;;
     qwen3.8-flash-next-iq-mlx-4.7bpw)
       [[ -x "$MODEL_HOME/runtime/mlx-serve-v26.11.1/mlx-serve-macos-arm64/mlx-serve" &&
         "$(/usr/bin/openssl dgst -sha256 "$MODEL_HOME/runtime/mlx-serve-v26.11.1/mlx-serve-macos-arm64/mlx-serve" | awk '{print $NF}')" == 62e3e3fb82f577101a66ac708c3d4925ee4881d91cce08e9b811dafb1ecd7238 ]] &&
@@ -749,11 +731,6 @@ healthy() {
       curl -fsS --max-time 2 "http://127.0.0.1:$service_port/v1/models" 2>/dev/null |
         jq -e --arg model "$(api_model "$id")" '.data | any(.id == $model and .loaded == true and .state == "ready")' >/dev/null 2>&1
       ;;
-    hy4-flash-q4-k-m)
-      curl -fsS --max-time 2 "http://127.0.0.1:$service_port/health" >/dev/null 2>&1 &&
-        curl -fsS --max-time 2 "http://127.0.0.1:$service_port/v1/models" 2>/dev/null |
-        jq -e --arg model "$(api_model "$id")" '.data | any(.id == $model)' >/dev/null 2>&1
-      ;;
     qwen3.8-flash-next-iq-mlx-4.7bpw|deepseek-v4.1-flash-sushi-stq-175|qwen3.8-27b-abliterated-oq8e-mtp)
       curl -fsS --max-time 2 "http://127.0.0.1:$service_port/v1/models" 2>/dev/null |
         jq -e --arg model "$(api_model "$id")" '.data | any(.id == $model)' >/dev/null 2>&1
@@ -836,12 +813,7 @@ require_glm_variant_peer_stopped() {
 # coexist with MiMo's 128K profile, but remains exclusive with DeepSeek V4.1.
 require_large_model_exclusive() {
   local id="$1" peer
-  if [[ "$id" != hy4-flash-q4-k-m ]] &&
-     { service_loaded hy4-flash-q4-k-m || listening hy4-flash-q4-k-m; }; then
-    echo "Stop hy4-flash-q4-k-m before starting $id." >&2
-    return 1
-  fi
-  if [[ "$id" == hy4-flash-q4-k-m || "$id" == qwen3.8-flash-next-iq-mlx-4.7bpw || "$id" == deepseek-v4.1-flash-sushi-stq-175 || "$id" == deepseek-v4.1-flash-sushi-stq-175-v2 || "$id" == deepseek-v4.1-flash-q2-32k || "$id" == deepseek-v4.1-flash-maya-xs-64k || "$id" == mimo-v2.6-flash-sushi-2.3bpw ]]; then
+  if [[ "$id" == qwen3.8-flash-next-iq-mlx-4.7bpw || "$id" == deepseek-v4.1-flash-sushi-stq-175 || "$id" == deepseek-v4.1-flash-sushi-stq-175-v2 || "$id" == deepseek-v4.1-flash-q2-32k || "$id" == deepseek-v4.1-flash-maya-xs-64k || "$id" == mimo-v2.6-flash-sushi-2.3bpw ]]; then
     while IFS= read -r peer; do
       [[ "$peer" != "$id" && "$(kind "$peer")" == service ]] || continue
       if [[ "$id" == mimo-v2.6-flash-sushi-2.3bpw && "$peer" == strands-decider-2b-v21 ]]; then
@@ -875,19 +847,6 @@ run_model() {
   shift
   require_large_model_exclusive "$id"
   case "$id" in
-    hy4-flash-q4-k-m)
-      if [[ "$(/usr/sbin/sysctl -n kern.memorystatus_vm_pressure_level)" != 1 ]] ||
-         (( $(/usr/sbin/sysctl -n iogpu.wired_limit_mb) < 114688 )); then
-        echo "Hy4 needs normal memory pressure and a Metal wired limit of at least 114688 MiB." >&2
-        return 1
-      fi
-      exec "$HY4_RUNTIME" --model "$(model_path "$id")" --alias "$(api_model "$id")" \
-        --port "$(port "$id")" -c "$(context_size "$id")" -np 1 --kv-unified -ngl all \
-        -fa on -ctk f16 -ctv f16 -b 2048 -ub 512 --cache-ram 0 \
-        --reasoning-format auto --reasoning-effort no_think --jinja --n-predict "$(output_size "$id")" \
-        --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-p-min 0 \
-        --spec-draft-n-ubatch 256 "$@" --host 127.0.0.1
-      ;;
     qwen3.8-flash-next-iq-mlx-4.7bpw)
       exec "$MODEL_HOME/runtime/mlx-serve-v26.11.1/mlx-serve-macos-arm64/mlx-serve" \
         --model "$(model_path "$id")" --serve --host 127.0.0.1 --port "$(port "$id")" \
@@ -1110,7 +1069,6 @@ status_one() {
 
 startup_timeout() {
   case "$1" in
-    hy4-flash-q4-k-m) echo 300 ;;
     qwen3.8-flash-next-iq-mlx-4.7bpw) echo 900 ;;
     deepseek-v4.1-flash-sushi-stq-175) echo 900 ;;
     deepseek-v4.1-flash-sushi-stq-175-v2) echo 900 ;;
