@@ -1,0 +1,21 @@
+{
+  "repo": "caveman-so/caveling-2-mini-GGUF",
+  "revision": "ec4b4b4114cf8375abc1cf42d6c41971b778e2ba",
+  "files": [
+    {
+      "path": "Caveling-2-Mini-NVFP4.gguf",
+      "size": 18233040256,
+      "sha256": "ee853ce261856ba163a3a7b57712fb6c0302065257ed4359fbe1856979126117"
+    },
+    {
+      "path": "mmproj-Caveling-2-Mini-Q8_0.gguf",
+      "size": 345911360,
+      "sha256": "ff510827b8f496f6e0755a374c74d8aee0ab5186d953e0e3a6d1fb17a98d3e9f"
+    },
+    {
+      "path": "README.md",
+      "size": 49990,
+      "sha256": "f96c27e470d22fff9f6fd83bc9f26c8094c13c3095ac7da1d895ce8b8a629db3"
+    }
+  ]
+}

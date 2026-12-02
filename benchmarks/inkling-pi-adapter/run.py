@@ -31,6 +31,10 @@ EXERCISES = STATE / 'benchmarks/rust-coding-v0.1/prepared/sources/polyglot/rust/
 ARMS = {
     'base': HOME / 'models/gguf/inkling/base-0bdc580/Inkling-2-Mini-Q8_0.gguf',
     'adapted': HOME / 'models/gguf/inkling/pi-adapted-610e917/Inkling-2-Mini-pi-adapted-Q8_0.gguf',
+    # caveman-so/caveling-2-mini-GGUF at ec4b4b4 (2026-12-01): Inkling 2 Mini post-trained for shorter
+    # reasoning. No Q8_0 is published; NVFP4 keeps the native experts with BF16 attention.
+    'caveling': HOME / 'models/gguf/caveling/caveling-2-mini-ec4b4b4/Caveling-2-Mini-NVFP4.gguf',
+    'caveling-q4': HOME / 'models/gguf/caveling/caveling-2-mini-ec4b4b4/Caveling-2-Mini-Q4_K_M.gguf',
 }
 PORT = 18442
 ALIAS = 'inkling-pi'

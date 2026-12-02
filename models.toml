@@ -460,8 +460,51 @@ reserve_tokens = 16384
 keep_recent_tokens = 8192
 
 [[models]]
-id = "inkling-2-mini-pi-adapted-q8"
+id = "caveling-2-mini-nvfp4"
 alias = "inkling"
+name = "Caveling 2 Mini NVFP4 128K (llama.cpp)"
+format = "GGUF"
+runner = "llama.cpp b12864-2924a0e"
+path = "gguf/caveling/caveling-2-mini-ec4b4b4/Caveling-2-Mini-NVFP4.gguf"
+port = 18443
+context = 131072
+output = 32768
+status = "ready"
+api_model = "caveling-2-mini"
+bytes = 18579001606
+manifest = "manifests/caveling-2-mini-nvfp4.json"
+source = "caveman-so/caveling-2-mini-GGUF"
+source_revision = "ec4b4b4114cf8375abc1cf42d6c41971b778e2ba"
+runtime_path = "runtime/llama.cpp-b12864/source/build/bin/llama-server"
+runtime_commit = "2924a0e"
+runtime_sha256 = "c307a332f433e3d1c78f9c67f3ef1241e14ee1d648b3f2c8ea310849efc19899"
+quantization = "NVFP4 routed experts, BF16 attention"
+vision = true
+mtp = false
+consumer = "Pi, OMP, and OpenAI-compatible clients"
+notes = "Inkling 2 Mini post-trained by caveman.so for shorter reasoning (attention weights only). Pi Rust screen 2026-12-01: 10/10 in 45 min vs 62 min for the pi-adapted Q8_0 (inkling-pi); decodes about 43 tok/s vs 29 (benchmarks/inkling-pi-adapter). Do not force -fa on; mlock keeps weights resident."
+
+[models.launch]
+engine = "llama.cpp"
+slots = 1
+memory_gib = 30
+startup_timeout = 300
+mmproj = "gguf/caveling/caveling-2-mini-ec4b4b4/mmproj-Caveling-2-Mini-Q8_0.gguf"
+# The settings of the Pi screen it was chosen on: temperature 1.0, effort high.
+args = ["-ngl", "99", "--jinja", "--no-webui", "--load-mode", "mlock", "--temp", "1.0"]
+
+[models.harness]
+supported = ["omp", "pi"]
+thinking = ["low", "medium", "high", "xhigh"]
+thinking_default = "high"
+vision = true
+max_output = 32768
+reserve_tokens = 32768
+keep_recent_tokens = 16384
+
+[[models]]
+id = "inkling-2-mini-pi-adapted-q8"
+alias = "inkling-pi"
 name = "Inkling 2 Mini pi-adapted Q8_0 128K (llama.cpp)"
 format = "GGUF"
 runner = "llama.cpp b12864-2924a0e"
@@ -482,7 +525,7 @@ quantization = "Q8_0, pi LoRA merged into BF16 before quantizing"
 vision = true
 mtp = false
 consumer = "Pi, OMP, and OpenAI-compatible clients"
-notes = "harness-hub's GRPO LoRA for Pi (effort high, temperature 1.0). Pi Rust screen 2026-11-30: 10/10 in 62 min vs 6/10 in 92 min for the base Q8_0 (benchmarks/inkling-pi-adapter). Vision projector from ggml-org base 0bdc580 (the LoRA only touches language-model attention). Do not force -fa on: it halves decode on Metal. mlock keeps weights resident during big downloads."
+notes = "harness-hub's GRPO LoRA for Pi (effort high, temperature 1.0). Was the inkling profile from 2026-11-30 to 2026-12-01. Pi Rust screen 2026-11-30: 10/10 in 62 min vs 6/10 in 92 min for the base Q8_0 (benchmarks/inkling-pi-adapter). Vision projector from ggml-org base 0bdc580 (the LoRA only touches language-model attention). Do not force -fa on: it halves decode on Metal. mlock keeps weights resident during big downloads."
 
 [models.launch]
 engine = "llama.cpp"
