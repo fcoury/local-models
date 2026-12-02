@@ -44,6 +44,8 @@ SESSION = (STATE / 'dsh-v021/deepseek-v4.1-flash-sushi-stq-175-v2/sessions/--Use
            / 'session-4657ede0-694f-48cb-850f-02bff808ecda/session.v4.jsonl.zstd')
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 TURNS = 10
+# deepseek's launch flags after the shared ones; other packs override this.
+LAUNCH = ['--ssd-budget-gb', '90', '--no-update-check', '--top-p', '0.95', '--top-k', '20']
 
 
 def digest(path):
@@ -79,8 +81,7 @@ class Server:
             assert time.time() < deadline, 'port 18352 still in use'
             time.sleep(1)
         argv = [str(self.binary), 'serve', '--model', str(MODEL), '--host', '127.0.0.1', '--port', str(PORT),
-                '--ctx-size', '65536', '--max-tokens', '32768', '--ssd-budget-gb', '90', '--no-update-check',
-                '--top-p', '0.95', '--top-k', '20']
+                '--ctx-size', '65536', '--max-tokens', '32768', *LAUNCH]
         save(self.run / 'argv.json', argv)
         self.log = (self.run / 'server.log').open('a')
         start = time.time()
