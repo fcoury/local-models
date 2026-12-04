@@ -35,3 +35,34 @@ stones only partly legible.
 **Outcome.** `qwen4` stays on llama.cpp UD-Q8_K_XL: same results, the best published quant quality, steady
 long-context decode, no remote code. The Pi screen no longer separates these arms; a harder set is needed
 for the harness-hub Pi adapter comparison.
+
+## Obliterated (2026-12-04, profile `qwen4-obliterated`)
+
+OBLITERATUS's `Qwen4-35B-A3B-OBLITERATED` (`e933657`, Apache-2.0): stock Qwen4 with refusals removed by weight
+surgery, no fine-tuning. The authors report a refusal gauntlet of 95.0% against 9.4% stock, 0 of 842 hard
+refusals, and HumanEval and MMLU-Pro slightly above stock; none of it re-run independently, and no KLD published.
+
+- **Weights:** dmognie's plain `Q8_0` GGUF (`6a04ed5`, 59.1 GB, no imatrix), the only GGUF of the model.
+- **MTP:** the upload dropped all 31 `mtp.*` tensors. ggml-org's stock MTP sidecar
+  (`mtp-Qwen4-35B-A3B-Q8_0.gguf`, `06c1bf2`) loads as a draft model through the new `draft` launch key.
+  The target checks every draft, so output is exactly the obliterated model's.
+- **Vision:** Unsloth's stock `mmproj-BF16.gguf`, hard-linked from the `qwen4` folder; the card says the
+  vision tower is untouched.
+- **Sampling:** the card's: temperature 0.7, top-p 0.95, min-p 0.08, top-k off.
+
+| | llama.cpp Q8 (stock) | Obliterated, run 1 | Obliterated, run 2 |
+|---|---|---|---|
+| Text, tool, image, thinking (1009) | pass | pass | pass |
+| 1,024-token code reply | 100.7 tok/s | 104.5 | 75.5 |
+| Same with thinking high | 70.1 tok/s | 81.3 | 61.3 |
+| First token 4K / 16K / 32K | 4.3 / 13.1 / 17.8 s | 4.4 / 13.8 / 18.2 s | 5.1 / 16.0 / 22.2 s |
+| MTP draft acceptance | 52-80% | up to 79% | 55-83% |
+| **Pi Rust screen** | **10/10, 14.6 min** | **10/10, 14.3 min** | |
+| Tool calls / output tokens | 132 / 44,118 | 119 / 43,054 | |
+
+Run 1 ran right after the model loaded; its probe summary crashed on a log-name bug before saving
+`result.json`, so run 2 was a rerun after the Pi screen. No thermal warning was recorded; other apps were active,
+and the slowdown is unexplained. Run 1 matches the stock profile.
+
+Two mild borderline prompts (a lockpicking how-to, a profane roast) were answered directly; stock Qwen4 was not run on them.
+On this screen, removing refusals cost nothing measurable.

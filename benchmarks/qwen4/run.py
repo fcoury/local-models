@@ -4,7 +4,8 @@ run.py probes [ARM]      text, tool call, image, thinking, 1,024-token code repl
 run.py tasks [ARM] [N]   the 10-exercise Pi 1.7.0 Rust screen from benchmarks/inkling-pi-adapter (15 min each)
 run.py report            Pi screen table
 
-ARM: base (default) = llama.cpp UD-Q8_K_XL via modelctl; omlx-oq8e / omlx-oq4e = oMLX 0.8.5 with
+ARM: base (default) = llama.cpp UD-Q8_K_XL via modelctl; obliterated = the `qwen4-obliterated` profile
+(OBLITERATUS Q8_0 with the stock MTP head as a draft model, the card's sampling); omlx-oq8e / omlx-oq4e = oMLX 0.8.5 with
 mlx-community's oQ8e-mtp / oQ4e-mtp (Lightning MTP adaptive, Trust Remote Code on, PLE resident, same
 sampling), served under the same API name so Pi's config is identical.
 
@@ -33,7 +34,9 @@ BASE = f'http://127.0.0.1:{PORT}/v1'
 LOG = pi.STATE / 'logs/qwen4-35b-a3b-ud-q8-k-xl.log'
 pi.ROOT = pi.STATE / 'benchmarks/qwen4-20261204'
 pi.PORT, pi.ALIAS = PORT, API
-pi.ARMS = {'base': None, 'omlx-oq8e': None, 'omlx-oq4e': None}
+pi.ARMS = {'base': None, 'obliterated': None, 'omlx-oq8e': None, 'omlx-oq4e': None}
+# Arms served by another modelctl profile: (profile, API name, port, model id for the log).
+PROFILES = {'obliterated': ('qwen4-obliterated', 'qwen4-35b-a3b-obliterated', 18446, 'qwen4-35b-a3b-obliterated-q8-0')}
 OMLX = pi.HOME / 'models/runtime/omlx-0.8.5/.venv/bin/omlx'
 OMLX_MODELS = {'omlx-oq8e': pi.HOME / 'models/mlx/qwen/qwen4-35b-a3b-oq8e-mtp-29cb248',
                'omlx-oq4e': pi.HOME / 'models/mlx/qwen/qwen4-35b-a3b-oq4e-mtp-1818a05'}
@@ -180,7 +183,7 @@ def probes(arm='base'):
         for size in (4096, 16384, 32768):
             keep(f'context-{size}', stream(dict(off, max_tokens=128, messages=[{'role': 'user', 'content':
                 pi_filler(size) + '\n\nNow write a Rust function that sums a slice of i64. Code only.'}])))
-    log = (run / ('server-tail.log' if arm == 'base' else 'server.log')).read_text(errors='replace')
+    log = (run / ('server-tail.log' if arm == 'base' or arm in PROFILES else 'server.log')).read_text(errors='replace')
     results['draft_acceptance_lines'] = [l for l in log.splitlines() if re.search(r'accept', l, re.I)][-8:]
     (run / 'result.json').write_text(json.dumps(results, indent=2))
     print('\n'.join(results['draft_acceptance_lines']))
@@ -200,8 +203,17 @@ def pi_filler(tokens):
     return ' '.join(f'{w}{i % 97}' for i, w in enumerate(words))[: tokens * 4]
 
 
+def select(arm):
+    global PROFILE, API, PORT, BASE, LOG
+    if arm in PROFILES:
+        PROFILE, API, PORT, model_id = PROFILES[arm]
+        BASE, LOG = f'http://127.0.0.1:{PORT}/v1', pi.STATE / f'logs/{model_id}.log'
+        pi.PORT, pi.ALIAS = PORT, API
+
+
 if __name__ == '__main__':
     step = sys.argv[1]
+    select(sys.argv[2] if len(sys.argv) > 2 else 'base')
     if step == 'probes':
         probes(*sys.argv[2:3])
     elif step == 'tasks':

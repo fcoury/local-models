@@ -1,0 +1,25 @@
+{
+  "repo": "dmognie/Qwen4-35B-A3B-OBLITERATED-GGUF",
+  "revision": "6a04ed5bc9d472aec0bd130ad5d40d6bc7143d66",
+  "also": {
+    "mtp-Qwen4-35B-A3B-Q8_0.gguf": "ggml-org/Qwen4-35B-A3B-GGUF@06c1bf24df22f0045948928730f4ac8169a81f30",
+    "mmproj-BF16.gguf": "unsloth/Qwen4-35B-A3B-GGUF@85a51187d937d87d799be9a10fa30732ee31432c"
+  },
+  "files": [
+    {
+      "path": "Qwen4-35B-A3B-OBLITERATED-Q8_0.gguf",
+      "size": 59078061088,
+      "sha256": "d3ca8df19aa68a98fc632e9772c27b6ce109ba3615a4fe859d4075e507f628d9"
+    },
+    {
+      "path": "mtp-Qwen4-35B-A3B-Q8_0.gguf",
+      "size": 2006806176,
+      "sha256": "665a2bdff3350c3fece326cb27c93d181ef1a24eeaf7490cc07b9127714ab0e4"
+    },
+    {
+      "path": "mmproj-BF16.gguf",
+      "size": 902822144,
+      "sha256": "db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e"
+    }
+  ]
+}

@@ -516,6 +516,49 @@ max_output = 32768
 reserve_tokens = 32768
 keep_recent_tokens = 16384
 
+[[models]]
+id = "qwen4-35b-a3b-obliterated-q8-0"
+alias = "qwen4-obliterated"
+name = "Qwen4 35B-A3B OBLITERATED Q8_0 128K (llama.cpp)"
+format = "GGUF"
+runner = "llama.cpp b12986-78ab1ed"
+path = "gguf/qwen/qwen4-35b-a3b-obliterated-q8-0-6a04ed5/Qwen4-35B-A3B-OBLITERATED-Q8_0.gguf"
+port = 18446
+context = 131072
+output = 32768
+status = "ready"
+api_model = "qwen4-35b-a3b-obliterated"
+bytes = 61987689408
+manifest = "manifests/qwen4-35b-a3b-obliterated-q8-0.json"
+source = "dmognie/Qwen4-35B-A3B-OBLITERATED-GGUF"
+source_revision = "6a04ed5bc9d472aec0bd130ad5d40d6bc7143d66"
+runtime_path = "runtime/llama.cpp-b12986/source/build/bin/llama-server"
+runtime_commit = "78ab1ed"
+runtime_sha256 = "79426f514afe75c2531c39daba11d98c6c44adce1b463f7c95b00a704e7e67f1"
+quantization = "Plain Q8_0 (no imatrix) of OBLITERATUS BF16; MTP head and mmproj borrowed from stock Qwen4"
+vision = true
+mtp = true
+consumer = "Pi, OMP, and OpenAI-compatible clients"
+notes = "OBLITERATUS/Qwen4-35B-A3B-OBLITERATED (e933657, Apache-2.0): stock Qwen4 with refusals removed by weight surgery, no fine-tuning. The upload dropped the 31 mtp.* tensors and the only GGUF has no mmproj, so the MTP draft is ggml-org's stock sidecar (mtp-Qwen4-35B-A3B-Q8_0.gguf, 06c1bf2) and vision is Unsloth's stock BF16 mmproj (85a5118, hard-linked from the qwen4 folder); the card says the vision tower is untouched, and MTP drafts are verified by the target, so output is exactly the obliterated model's. Draft acceptance 82% on code. Sampling is the card's: temperature 0.7, top-p 0.95, min-p 0.08, top-k off."
+
+[models.launch]
+engine = "llama.cpp"
+slots = 1
+memory_gib = 70
+startup_timeout = 600
+mmproj = "gguf/qwen/qwen4-35b-a3b-obliterated-q8-0-6a04ed5/mmproj-BF16.gguf"
+draft = "gguf/qwen/qwen4-35b-a3b-obliterated-q8-0-6a04ed5/mtp-Qwen4-35B-A3B-Q8_0.gguf"
+args = ["-ngl", "99", "--jinja", "--no-webui", "--load-mode", "mlock", "--lazy-mode", "off", "--spec-type", "draft-mtp", "--spec-draft-n-max", "2", "--temp", "0.7", "--top-p", "0.95", "--top-k", "0", "--min-p", "0.08"]
+
+[models.harness]
+supported = ["omp", "pi"]
+thinking = ["low", "high", "xhigh"]
+thinking_default = "high"
+vision = true
+max_output = 32768
+reserve_tokens = 32768
+keep_recent_tokens = 16384
+
 # Profiles with a [models.launch] table are started by modelctl from this data.
 # The others are catalog entries; bin/modelctl-legacy owns their launch settings.
 [[models]]

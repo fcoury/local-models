@@ -349,6 +349,8 @@ class Model:
                    '--parallel', str(launch['slots'])]
         if launch.get('mmproj'):
             command += ['--mmproj', str(MODEL_HOME / launch['mmproj'])]
+        if launch.get('draft'):
+            command += ['--spec-draft-model', str(MODEL_HOME / launch['draft'])]
         return command + launch['args']
 
 
