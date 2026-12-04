@@ -473,6 +473,49 @@ max_output = 32768
 reserve_tokens = 32768
 keep_recent_tokens = 16384
 
+[[models]]
+id = "qwen4-35b-a3b-ud-q8-k-xl"
+alias = "qwen4"
+name = "Qwen4 35B-A3B UD-Q8_K_XL 128K (llama.cpp)"
+format = "GGUF"
+runner = "llama.cpp b12986-78ab1ed"
+path = "gguf/qwen/qwen4-35b-a3b-ud-q8-k-xl-85a5118/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf"
+port = 18445
+context = 131072
+output = 32768
+status = "ready"
+api_model = "qwen4-35b-a3b"
+bytes = 63193479712
+manifest = "manifests/qwen4-35b-a3b-ud-q8-k-xl.json"
+source = "unsloth/Qwen4-35B-A3B-GGUF"
+source_revision = "85a51187d937d87d799be9a10fa30732ee31432c"
+runtime_path = "runtime/llama.cpp-b12986/source/build/bin/llama-server"
+runtime_commit = "78ab1ed"
+runtime_sha256 = "79426f514afe75c2531c39daba11d98c6c44adce1b463f7c95b00a704e7e67f1"
+quantization = "Unsloth Dynamic UD-Q8_K_XL; Engram n-gram table Q8_0, MTP head BF16 (built in)"
+vision = true
+mtp = true
+consumer = "Pi, OMP, and OpenAI-compatible clients"
+notes = "Released 2026-12-04; needs llama.cpp with qwen4_moe (PR 33626, b12977+). Chosen for the lowest published KLD (0.0171 vs BF16) among quants that fit; Unsloth measured about 91 tok/s plain and 118 with MTP on an M5 Max at UD-Q4_K_XL. Engram kept resident (--lazy-mode off). Reasoning efforts are off, low, high and xhigh only; the template rejects medium. Not yet benchmarked here."
+
+[models.launch]
+engine = "llama.cpp"
+slots = 1
+memory_gib = 72
+startup_timeout = 600
+mmproj = "gguf/qwen/qwen4-35b-a3b-ud-q8-k-xl-85a5118/mmproj-BF16.gguf"
+# Qwen's thinking-mode sampling; MTP drafts two tokens (Unsloth's default depth); f16 KV (the default).
+args = ["-ngl", "99", "--jinja", "--no-webui", "--load-mode", "mlock", "--lazy-mode", "off", "--spec-type", "draft-mtp", "--spec-draft-n-max", "2", "--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0"]
+
+[models.harness]
+supported = ["omp", "pi"]
+thinking = ["low", "high", "xhigh"]
+thinking_default = "high"
+vision = true
+max_output = 32768
+reserve_tokens = 32768
+keep_recent_tokens = 16384
+
 # Profiles with a [models.launch] table are started by modelctl from this data.
 # The others are catalog entries; bin/modelctl-legacy owns their launch settings.
 [[models]]
