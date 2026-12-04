@@ -430,6 +430,49 @@ max_output = 32768
 reserve_tokens = 32768
 keep_recent_tokens = 16384
 
+[[models]]
+id = "deepseek-v4.1-flash-sushi-stq-175-v2-loop"
+alias = "deepseek-loop"
+name = "DeepSeek V4.1 Flash Sushi STQ 1.75bpw rev 2 looped"
+format = "Sushi STQ safetensors"
+runner = "Sushi 1.8.1-ds41loop"
+path = "sushi/deepseek-v41-1017-stq-175-v2-89630812"
+port = 18354
+context = 65536
+output = 32768
+status = "ready"
+api_model = "deepseek-v41-1017-stq-175-v2-89630812"
+bytes = 332116976095
+manifest = "manifests/deepseek-v4.1-flash-sushi-stq-175-v2.json"
+source = "beamster/DeepSeek-V4.1-Flash-1017-Sushi-STQ-1.75bpw"
+source_revision = "89630812557263bb7a7582fb1f30455573511155"
+runtime_path = "runtime/dsv41-loop-eval-v0.2.0/dsv41-loop-friend-eval-kit/bin/darwin-arm64/sushi/sushi"
+runtime_sha256 = "178eb604dda497577376c996fa476950416f06c0afd76cc9fdb673d39dd5471e"
+runtime_archive_sha256 = "0ddb837f7f9583836cc13c81fc396e2bd8cf1a87eb3a1d1f7f940ba87280e0a3"
+adapter = "sliderforthewin/Looped-DeepSeek-V4.1-Flash checkpoints/r5a-000250 at fd4a69459657a8198257ce1c171ab2e52b606562 (SHA256SUMS verified)"
+quantization = "deepseek's pack; layers 24-35 run twice through a rank-16 loop adapter, LoopCD omega 0.3 on thinking requests"
+vision = true
+mtp = true
+consumer = "Pi, OMP, and OpenAI-compatible clients"
+notes = "Shares deepseek's pack; Sushi from dsv41-loop-eval v0.2.0 (the build its results used); memory budget left to Sushi's planner (85 GiB here). 2026-12-04 (benchmarks/deepseek-loop): LiveCodeBench all33 with thinking high, 24/33 against stock 19/33, long-chain 4/4 against 2/4; about 21 tok/s against 31. Hard Rust Aider set 4/7 within two against stock 5/7. Use for hard algorithmic work with thinking on; deepseek stays the default."
+
+[models.launch]
+engine = "sushi"
+slots = 1
+memory_gib = 95
+startup_timeout = 900
+args = ["--no-update-check", "--loop", "~/models/adapters/looped-deepseek-v41-fd4a694/checkpoints/r5a-000250", "--loop-depth", "2", "--loopcd-omega", "0.3", "--loopcd-ref", "prev"]
+
+# LoopCD acts only on thinking requests, so thinking defaults to high.
+[models.harness]
+supported = ["omp", "pi"]
+thinking = ["low", "medium", "high", "xhigh", "max"]
+thinking_default = "high"
+vision = true
+max_output = 32768
+reserve_tokens = 32768
+keep_recent_tokens = 16384
+
 # Profiles with a [models.launch] table are started by modelctl from this data.
 # The others are catalog entries; bin/modelctl-legacy owns their launch settings.
 [[models]]

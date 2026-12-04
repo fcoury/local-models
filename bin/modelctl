@@ -340,7 +340,7 @@ class Model:
             # /health says "loading" until the weights are in memory, so readiness waits for a real load.
             return [str(self.binary), 'serve', '--model', str(self.path), '--host', '127.0.0.1',
                     '--port', str(self.port), '--ctx-size', str(self.context),
-                    '--max-tokens', str(self.output), *launch['args']]
+                    '--max-tokens', str(self.output), *map(os.path.expanduser, launch['args'])]
         if launch['engine'] != 'llama.cpp':
             raise Failure(f'{self.name} uses unsupported engine {launch["engine"]}.')
         command = [str(self.binary), '--model', str(self.path), '--alias', self.api,

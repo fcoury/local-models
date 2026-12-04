@@ -15,6 +15,7 @@ INKLING = 'inkling-2-mini-mlx-8bit'
 INKLING_PI = 'inkling-2-mini-pi-adapted-q8'
 CAVELING = 'caveling-2-mini-nvfp4'
 HY4 = 'hy4-flash-sushi-stq-4bpw'
+DS_LOOP = 'deepseek-v4.1-flash-sushi-stq-175-v2-loop'
 BONSAI = 'ternary-bonsai-2.5-27b-pq2-mtp'
 FLASH = 'qwen3.8-flash-next-iq-mlx-4.7bpw'
 sys.dont_write_bytecode = True
@@ -42,9 +43,9 @@ with tempfile.TemporaryDirectory() as temp:
         old = run('__complete', scope, script='modelctl-legacy').stdout
         new = run('__complete', scope).stdout
         added = [l.split('\t')[0] for l in new[len(old):].splitlines()]
-        assert new.startswith(old) and added == ([FLASH, 'deepseek-v4.1-flash-sushi-stq-175-v2'] if scope == 'omp' else []) + [HY4, MODEL, CAVELING, INKLING_PI, INKLING, BONSAI], scope
+        assert new.startswith(old) and added == ([FLASH, 'deepseek-v4.1-flash-sushi-stq-175-v2'] if scope == 'omp' else []) + [HY4, DS_LOOP, MODEL, CAVELING, INKLING_PI, INKLING, BONSAI], scope
     assert run('__complete', 'bogus').returncode == 2
-    assert [l.split('\t')[0] for l in run('__names', 'pi').stdout.splitlines()] == [FLASH, 'flash', 'deepseek-v4.1-flash-sushi-stq-175-v2', 'deepseek', HY4, 'hy4', MODEL, 'flash-ud', CAVELING, 'inkling', INKLING_PI, 'inkling-pi', INKLING, 'inkling-mlx', BONSAI, 'bonsai']
+    assert [l.split('\t')[0] for l in run('__names', 'pi').stdout.splitlines()] == [FLASH, 'flash', 'deepseek-v4.1-flash-sushi-stq-175-v2', 'deepseek', HY4, 'hy4', DS_LOOP, 'deepseek-loop', MODEL, 'flash-ud', CAVELING, 'inkling', INKLING_PI, 'inkling-pi', INKLING, 'inkling-mlx', BONSAI, 'bonsai']
     names = [l.split('\t')[0] for l in run('__names', 'services').stdout.splitlines()]
     assert {'flash', 'flash-ud', 'deepseek', MODEL} <= set(names)
 
@@ -64,7 +65,7 @@ with tempfile.TemporaryDirectory() as temp:
     row = run('status', MODEL).stdout.split()
     assert row[0] == MODEL and row[1] in ('running', 'stopped', 'external', 'unverified'), row
     rows = json.loads(run('list', '--json').stdout)
-    assert len(rows) == 31 and len({r['name'] for r in rows}) == 31
+    assert len(rows) == 32 and len({r['name'] for r in rows}) == 32
     for args in (['list', '--help'], ['list', '-h'], ['start', '--help'], ['use', '--help']):
         result = run(*args)
         assert result.returncode == 0 and result.stdout.startswith('Usage: modelctl ' + args[0]), args
@@ -131,6 +132,14 @@ with tempfile.TemporaryDirectory() as temp:
     assert command[:4] == [str(hy4.binary), 'serve', '--model', str(hy4.path)] and hy4.folder == hy4.path
     assert command[command.index('--max-concurrent') + 1] == '4' and hy4.alias == 'hy4'
     assert sum(f['size'] for f in hy4.manifest['files']) == hy4.entry['bytes']
+    # The looped DeepSeek shares deepseek's pack; ~ in launch args expands to the adapter folder.
+    loop = ctl.Model(next(m for m in ctl.tomllib.loads((ROOT / 'models.toml').read_text())['models'] if m['id'] == DS_LOOP))
+    command = loop.command()
+    adapter = command[command.index('--loop') + 1]
+    assert adapter.startswith(str(Path.home())) and adapter.endswith('checkpoints/r5a-000250')
+    assert command[command.index('--loopcd-omega') + 1] == '0.3' and '--ssd-budget-gb' not in command
+    assert loop.alias == 'deepseek-loop' and loop.entry['harness']['thinking_default'] == 'high'
+    assert sum(f['size'] for f in loop.manifest['files']) == loop.entry['bytes']
     model = ctl.Model(dict(entry, path='gguf/m/a.gguf', manifest=str(manifest),
                            runtime_path='runtime/llama-server',
                            runtime_sha256=hashlib.sha256(b'runtime').hexdigest()))
